@@ -1,0 +1,41 @@
+# T1: BREATH-555 工程改版约束锁配置
+version: 1
+project: BREATH-555
+description: >
+  将 TP4056 充电电流从 400mA 调整为 500mA（PROG 电阻 3kΩ -> 2.4kΩ 基础库 0603），
+  并将 0805 滤波电容归一化为兼容耐压 0603 基础库物料，严格保护机械板框、板边接口与 8-LED 放射环布局。
+
+locks:
+  board_outline:
+    locked: true
+    tolerance_mil: 0
+  components:
+    - designator: J1
+      reason: 板边 Type-C 供电接口位置锁定
+      tolerance_mil: 0
+    - designator: SW1
+      reason: 板边拨动开关位置锁定
+      tolerance_mil: 0
+    - designator: LED3
+      reason: 8-LED 放射环阵列锁定
+      tolerance_mil: 0
+    - designator: LED4
+      tolerance_mil: 0
+    - designator: LED5
+      tolerance_mil: 0
+    - designator: LED6
+      tolerance_mil: 0
+    - designator: LED7
+      tolerance_mil: 0
+    - designator: LED8
+      tolerance_mil: 0
+    - designator: LED9
+      tolerance_mil: 0
+    - designator: LED10
+      tolerance_mil: 0
+  protected_nets:
+    - VBUS
+    - B-
+    - BAT+
+    - GND
+    - RAMP
