@@ -1,2 +1,79 @@
-# lceda-eprj-refactor
-面向嘉立创 EDA (.eprj3 &amp; lceda-pro CLI) 的 AI 工程迁移、局部改版与 ECO 闭环引擎：支持 KiCad 迁移立创化、约束锁 0 偏移、网表守恒与 ERC/DRC 归零、多模型兼容
+# EprjRefactor (`lceda-eprj-refactor`)
+
+> **面向嘉立创 EDA（`.eprj3` & `lceda-pro` CLI）的 AI 工程迁移、局部改版与 ECO 闭环引擎**  
+> **参赛话题**：`#嘉立创EDA AI生态热身赛`  
+> **参赛赛道**：AI Agent 赛道（独立 Agent + 跨平台 Agent Skill + 确定性 TypeScript 工具核）
+
+---
+
+## 一、项目简介与核心痛点
+
+在硬件研发与开源硬件迭代中，最核心的两类高频痛点是：
+1. **已有工程改版（占日常工作 80%+）**：BOM 降本换型、接口升级（Micro-USB → Type-C）、局部功能扩展时，原理图/PCB/BOM 极易失步；通用 AI 直接改图易误移已锁定的板框/安装孔/板边接口、幻觉编造立创 C 编号；更隐蔽的是 **原理图 ERC 0 Error 不等于电路正确**（合法引脚误短接 ERC 不报错）。
+2. **传统非 AI 工程迁移治理（如 GitHub KiCad 工程 → `.eprj3`）**：原生导入后立创商城 C 编号绑定率为 0%，且常伴随大量 ERC 警告、PCB 断连、线宽规则违例与网表失步，无法直接给 AI 改版或嘉立创 SMT 下单。
+
+**EprjRefactor** 将软件工程的 **“AST 解析 + 子图切片 + 约束锁 + 事务化重构 + 语义 Diff/ECO + 自动化回归门禁”** 引入嘉立创 EDA，通过 **`.eprj3` 离线确定性解析 + `lceda-pro` V4.1+ CLI 在线闭环**，实现跨生态迁移与原生改版的安全交付。
+
+---
+
+## 二、核心架构
+
+```mermaid
+flowchart LR
+    S1["1. Parse & Slice<br/>离线解析 .eprj3 / .esch2 / .epcb2<br/>构建 CircuitGraph + 子图切片"] --> S2["2. Lock & Snapshot<br/>加载 refactor-lock.yaml<br/>目录快照 + SHA-256"]
+    S2 --> S3["3. Plan & Pre-check<br/>LLM 输出结构化 RefactorPlan<br/>约束预检 + 立创实库回读"]
+    S3 --> S4["4. Dual-Track Apply<br/>轨道A: 行级定向 Patch + format validate<br/>轨道B: lceda-pro API 增量修改"]
+    S4 --> S5["5. Verify & ECO/Rollback<br/>ERC + 网表守恒 + 严格 DRC + 约束锁<br/>通过→ECO / 失败→修复或无损回滚"]
+```
+
+---
+
+## 三、核心目标与加权验收表
+
+| 编号 | 核心目标 | 验收标准（量化指标） | 权重 | 当前状态 |
+| :--- | :--- | :--- | :---: | :---: |
+| **G1** | **`.eprj3` 离线解析与影响面分析** | 依据 `lceda-pro doc format` 解析 `.eprj3`（`.esch2`/`.epcb2`），输出器件、封装、板框与网表拓扑，与 CLI 导出网表对照准确率 **100%** | **20%** | 🚧 进行中（已跑通 P1） |
+| **G2** | **自然语言驱动的三端联动改版与 KiCad 迁移治理** | 通过 `lceda-pro` CLI 实质修改本地工程，完成 T1–T4（含 `BREATH-555` 改版与 `hack_amp` KiCad 迁移立创化），实现 SCH/PCB/BOM 联动更新 | **25%** | ⏳ 待开发 |
+| **G3** | **三重门禁与锁定约束守卫闭环** | 最终交付达到 **ERC 0 Error、严格 DRC 0 Error、未涉改网络拓扑 100% 守恒**，且所有声明锁定约束坐标偏移为 **0** | **25%** | ⏳ 待开发 |
+| **G4** | **结构化 ECO 变更单与异常安全回滚** | 自动输出 Markdown + JSON 标准 ECO；遇约束冲突、短路指令或不存在料号（E1/E2）拦截报错并无损回滚（SHA-256 一致） | **15%** | ⏳ 待开发 |
+| **G5** | **多厂商模型兼容性实测与 Skill 生态集成** | 提供统一评测套件与标准 Agent Skill，同一代码版本 + 同一测试集实测通过 **≥ 10 家全球模型厂商**，公开完整日志 | **15%** | ⏳ 待开发 |
+
+---
+
+## 四、仓库结构
+
+```text
+lceda-eprj-refactor/
+├── packages/
+│   └── eprj3-parser/        # 离线 .eprj3 / .esch2 / .epcb2 行记录流解析、CircuitGraph、快照/SHA-256
+├── cases/
+│   └── T1-breath555/        # 首个真实开源基准工程（42 器件 / 30 网络 / ERC & DRC 0 Error）
+├── docs/                    # 立项方案、开发路线图、lceda-pro CLI 实战 Playbook
+└── README.md
+```
+
+---
+
+## 五、快速开始（当前已可运行）
+
+环境要求：**Node.js >= 22.18**（推荐 Node 24+，零额外依赖即可直接运行 TypeScript 测试与解析器），可选安装 **嘉立创 EDA 专业版 V4.1+**（`lceda-pro` CLI）。
+
+```bash
+# 1. 克隆仓库
+git clone https://github.com/fxiosite/lceda-eprj-refactor.git
+cd lceda-eprj-refactor
+
+# 2. 运行离线解析器与 BREATH-555 真值对照测试（探针 P1）
+npm test
+
+# 3. 检视 T1 基准工程 BREATH-555 的 .eprj3 结构摘要
+npm run inspect:breath555
+```
+
+---
+
+## 六、相关文档
+
+- [立项方案（Proposal）](docs/proposal.md)
+- [工程落地路线图（Roadmap）](docs/roadmap.md)
+- [嘉立创 EDA CLI 实战作业规范（Playbook）](docs/playbook.md)

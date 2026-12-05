@@ -1,0 +1,15 @@
+{
+  "name": "lceda-eprj-refactor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "面向嘉立创 EDA (.eprj3 & lceda-pro CLI) 的 AI 工程迁移、局部改版与 ECO 闭环引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node --test packages/*/test/*.test.ts",
+    "inspect:breath555": "node packages/eprj3-parser/src/cli-inspect.ts cases/T1-breath555/project"
+  }
+}
