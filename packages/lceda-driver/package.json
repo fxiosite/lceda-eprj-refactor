@@ -1,0 +1,9 @@
+{
+  "name": "@lceda-eprj-refactor/lceda-driver",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
