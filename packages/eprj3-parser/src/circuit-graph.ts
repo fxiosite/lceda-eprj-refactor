@@ -90,6 +90,23 @@ export function loadEprj3Project(projectDir: string): CircuitGraph {
   for (const schFile of schFiles) {
     const sheetName = basename(schFile, '.esch2');
     const docs = parseRecordFile(schFile);
+
+    // Collect DEVICE META attributes so KiCad-imported components inherit Add into BOM / Footprint / Value
+    const deviceAttrMap = new Map<string, Record<string, string>>();
+    for (const doc of docs) {
+      if (doc.docType !== 'DEVICE' || !doc.uuid) continue;
+      for (const rec of doc.records) {
+        if (rec.header.type !== 'META' || !rec.body) continue;
+        const rawAttrs = rec.body.attributes as Record<string, unknown> | undefined;
+        if (!rawAttrs || typeof rawAttrs !== 'object') continue;
+        const bucket: Record<string, string> = {};
+        for (const [k, v] of Object.entries(rawAttrs)) {
+          if (v !== undefined && v !== null) bucket[k] = String(v);
+        }
+        deviceAttrMap.set(doc.uuid, bucket);
+      }
+    }
+
     for (const doc of docs) {
       if (doc.docType !== 'SCH_PAGE') continue;
 
@@ -110,15 +127,20 @@ export function loadEprj3Project(projectDir: string): CircuitGraph {
       for (const rec of doc.records) {
         if (rec.header.type !== 'COMPONENT' || !rec.body) continue;
         const id = String(rec.header.id ?? '');
-        const attrs = attrMap.get(id) ?? {};
-        const addIntoBom = (attrs['Add into BOM'] ?? '').toLowerCase() === 'yes';
+        const instanceAttrs = attrMap.get(id) ?? {};
+        const deviceUuid = instanceAttrs['Device'] ?? '';
+        const deviceAttrs = deviceUuid ? (deviceAttrMap.get(deviceUuid) ?? {}) : {};
+        const attrs: Record<string, string> = { ...deviceAttrs, ...instanceAttrs };
+        const designator = instanceAttrs['Designator'] ?? '';
+        const isPowerOrFrame = !designator || designator === '?' || designator.startsWith('#');
+        const addIntoBom = !isPowerOrFrame && (attrs['Add into BOM'] ?? '').toLowerCase() === 'yes';
 
         schComponents.push({
           id,
           lineNumber: rec.lineNumber,
           sheet: sheetName,
-          designator: attrs['Designator'] ?? '',
-          name: attrs['Name'] ?? attrs['Value'] ?? '',
+          designator,
+          name: instanceAttrs['Value'] ?? instanceAttrs['Name'] ?? attrs['Value'] ?? attrs['Name'] ?? '',
           uniqueId: attrs['Unique ID'] ?? '',
           supplierPart: attrs['Supplier Part'] ?? '',
           footprint: attrs['Footprint'] ?? '',
