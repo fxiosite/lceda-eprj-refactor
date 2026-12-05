@@ -40,7 +40,17 @@ flowchart LR
 
 ---
 
-## 四、仓库结构
+## 四、首批基准工程展示（`T1: BREATH-555`）
+
+首个开源 `.eprj3` 基准工程 `BREATH-555`（42 器件 / 125 引脚 / 30 网络 / ERC 0 Error / 严格 DRC 0 Error / 61×30mm R3 双层板）已实测跑通并入库，供离线解析、约束锁守卫与改版回归验收：
+
+| 原理图（`Schematic1` · 6 分块导线直连） | PCB（`PCB1` · 8-LED 放射环 + 双面 GND 铺铜） |
+| :---: | :---: |
+| ![BREATH-555 原理图](images/Schematic1.png) | ![BREATH-555 PCB](images/pcb1.png) |
+
+---
+
+## 五、仓库结构
 
 ```text
 lceda-eprj-refactor/
@@ -48,13 +58,14 @@ lceda-eprj-refactor/
 │   └── eprj3-parser/        # 离线 .eprj3 / .esch2 / .epcb2 行记录流解析、CircuitGraph、快照/SHA-256
 ├── cases/
 │   └── T1-breath555/        # 首个真实开源基准工程（42 器件 / 30 网络 / ERC & DRC 0 Error）
+├── images/                  # 基准工程原理图与 PCB 实机渲染图
 ├── docs/                    # 立项方案、开发路线图、lceda-pro CLI 实战 Playbook
 └── README.md
 ```
 
 ---
 
-## 五、快速开始（当前已可运行）
+## 六、快速开始（当前已可运行）
 
 环境要求：**Node.js >= 22.18**（推荐 Node 24+，零额外依赖即可直接运行 TypeScript 测试与解析器），可选安装 **嘉立创 EDA 专业版 V4.1+**（`lceda-pro` CLI）。
 
@@ -72,7 +83,7 @@ npm run inspect:breath555
 
 ---
 
-## 六、相关文档
+## 七、相关文档
 
 - [立项方案（Proposal）](docs/proposal.md)
 - [工程落地路线图（Roadmap）](docs/roadmap.md)
