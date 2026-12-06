@@ -130,7 +130,12 @@ export function loadEprj3Project(projectDir: string): CircuitGraph {
         const instanceAttrs = attrMap.get(id) ?? {};
         const deviceUuid = instanceAttrs['Device'] ?? '';
         const deviceAttrs = deviceUuid ? (deviceAttrMap.get(deviceUuid) ?? {}) : {};
-        const attrs: Record<string, string> = { ...deviceAttrs, ...instanceAttrs };
+        const attrs: Record<string, string> = { ...deviceAttrs };
+        for (const [key, value] of Object.entries(instanceAttrs)) {
+          // Empty instance values (KiCad import writes null/"" for Footprint/Value) must not shadow DEVICE META
+          if (value === '' && (attrs[key] ?? '') !== '') continue;
+          attrs[key] = value;
+        }
         const designator = instanceAttrs['Designator'] ?? '';
         const isPowerOrFrame = !designator || designator === '?' || designator.startsWith('#');
         const addIntoBom = !isPowerOrFrame && (attrs['Add into BOM'] ?? '').toLowerCase() === 'yes';
@@ -140,7 +145,7 @@ export function loadEprj3Project(projectDir: string): CircuitGraph {
           lineNumber: rec.lineNumber,
           sheet: sheetName,
           designator,
-          name: instanceAttrs['Value'] ?? instanceAttrs['Name'] ?? attrs['Value'] ?? attrs['Name'] ?? '',
+          name: attrs['Value'] || attrs['Name'] || '',
           uniqueId: attrs['Unique ID'] ?? '',
           supplierPart: attrs['Supplier Part'] ?? '',
           footprint: attrs['Footprint'] ?? '',
