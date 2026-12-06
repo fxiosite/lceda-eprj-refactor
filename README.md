@@ -57,13 +57,16 @@ lceda-eprj-refactor/
 ├── packages/
 │   ├── eprj3-parser/        # 离线 .eprj3 / .esch2 / .epcb2 行记录流解析、CircuitGraph、语义 Diff、快照/SHA-256
 │   ├── refactor-core/       # Constraint Guard 约束锁 0 偏移校验器、Markdown/JSON ECO 变更单生成引擎
-│   └── lceda-driver/        # lceda-pro V4.1+ CLI 驱动封装（Headless 会话、实库回读、原位换料与 DRC 闭环）
+│   ├── lceda-driver/        # lceda-pro V4.1+ CLI 驱动封装（Headless 会话、实库回读、原位换料与 DRC 闭环）
+│   └── kicad5-migrator/     # KiCad 5 cache-lib 确定性拆分、PCB 铜箔/过孔只读对账、7 条 BOM 语义校验门禁
 ├── cases/
 │   └── T1-breath555/        # 首个真实开源基准工程（42 器件 / 30 网络 / ERC & DRC 0 Error）
 ├── images/                  # 基准工程原理图与 PCB 实机渲染图
-├── docs/                    # 立项方案、开发路线图、lceda-pro CLI 实战 Playbook
+├── docs/                    # 立项方案、路线图、CLI Playbook、KiCad 5 迁移加固实测
 └── README.md
 ```
+
+> KiCad 5 迁移加固（cache-lib 拆分 / 铜箔对账 / BOM 语义校验）实测见 [docs/kicad5-migration-hardening.md](docs/kicad5-migration-hardening.md)。
 
 ---
 
@@ -93,3 +96,4 @@ npm run probe:t1
 - [立项方案（Proposal）](docs/proposal.md)
 - [工程落地路线图（Roadmap）](docs/roadmap.md)
 - [嘉立创 EDA CLI 实战作业规范（Playbook）](docs/playbook.md)
+- [lceda-pro 4.1.126 能力地图](docs/lceda-pro-capability-map.md)（[AI 精简版](docs/lceda-pro-capability-map.ai.md)）
