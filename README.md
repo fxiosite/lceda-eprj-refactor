@@ -36,7 +36,7 @@ flowchart LR
 | **G2** | **自然语言驱动的三端联动改版与 KiCad 迁移治理** | 通过 `lceda-pro` CLI 实质修改本地工程，完成 T1–T4（含 `BREATH-555` 改版与 `hack_amp` KiCad 迁移立创化），实现 SCH/PCB/BOM 联动更新 | **25%** | 🚧 已跑通 T1 改版 + `hack_amp` S0–S4 闭环 |
 | **G3** | **三重门禁与锁定约束守卫闭环** | 最终交付达到 **ERC 0 Error、严格 DRC 0 Error、未涉改网络拓扑 100% 守恒**，且所有声明锁定约束坐标偏移为 **0** | **25%** | ✅ `BREATH-555` & `hack_amp` 均达 0 Error |
 | **G4** | **结构化 ECO 变更单与异常安全回滚** | 自动输出 Markdown + JSON 标准 ECO；遇约束冲突、短路指令或不存在料号（E1/E2）拦截报错并无损回滚（SHA-256 一致） | **15%** | ✅ 事务引擎 + CLI + E1/E2 回滚闭环完成 |
-| **G5** | **多厂商模型兼容性实测与 Skill 生态集成** | 提供统一评测套件与标准 Agent Skill，同一代码版本 + 同一测试集实测通过 **≥ 10 家全球模型厂商**，公开完整日志 | **15%** | ⏳ 待开发 |
+| **G5** | **多厂商模型兼容性实测与 Skill 生态集成** | 提供统一评测套件与标准 Agent Skill，同一代码版本 + 同一测试集实测通过 **≥ 10 家全球模型厂商**，公开完整日志 | **15%** | 🚧 Agent Skill 与 11 厂商评测框架已完成（待填实测 Key 跑分） |
 
 ---
 
@@ -59,7 +59,11 @@ lceda-eprj-refactor/
 │   ├── refactor-core/       # Constraint Guard 约束锁、RefactorPlan Schema/预检、事务化闭环引擎、ECO 生成
 │   ├── lceda-driver/        # lceda-pro V4.1+ CLI 驱动封装（Headless 会话、实库回读、原位换料与 DRC 闭环）
 │   ├── kicad5-migrator/     # KiCad 5 cache-lib 确定性拆分、PCB 铜箔/过孔只读对账、7 条 BOM 语义校验门禁
-│   └── cli/                 # 统一命令行入口 `eprj-refactor`（inspect / diff / verify / precheck / snapshot / rollback / kicad-*）
+│   ├── cli/                 # 统一命令行入口 `eprj-refactor`（inspect / diff / verify / precheck / snapshot / rollback / kicad-*）
+│   └── bench/               # 多厂商模型自动化评测套件（原生支持 OpenAI 兼容 / Anthropic / Gemini / Ollama 本地）
+├── skills/
+│   └── eprj-refactor/
+│       └── SKILL.md         # 跨平台标准 Agent Skill（Claude Code / Codex / Antigravity / Trae / Qoder）
 ├── cases/
 │   └── T1-breath555/        # 首个真实开源基准工程（42 器件 / 30 网络 / ERC & DRC 0 Error）
 ├── images/                  # 基准工程原理图与 PCB 实机渲染图
@@ -89,7 +93,10 @@ npm run cli -- inspect cases/T1-breath555/project --json
 # 4. 查看全部 CLI 子命令（inspect / diff / verify / precheck / snapshot / rollback / kicad-*）
 npm run cli -- --help
 
-# 5. 真机运行 T1 原位改版闭环探针（需安装嘉立创 EDA 专业版 V4.1+，在隔离临时副本上运行，不污染源工程）
+# 5. 运行多厂商模型评测套件（内置 11 厂商模板；--include-mock 可零 Key 自测全流程）
+npm run bench -- --models packages/bench/models.example.yaml --include-mock
+
+# 6. 真机运行 T1 原位改版闭环探针（需安装嘉立创 EDA 专业版 V4.1+，在隔离临时副本上运行，不污染源工程）
 npm run probe:t1
 ```
 

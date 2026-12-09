@@ -1,0 +1,88 @@
+# Multi-vendor model benchmark configuration (11 global + domestic + local providers)
+# Set the corresponding environment variables before running:
+#   npm run bench -- --models packages/bench/models.example.yaml --out bench-logs/latest --report BENCHMARK.md
+models:
+  - id: anthropic-claude-sonnet
+    vendor: Anthropic
+    model: claude-sonnet-4-5
+    protocol: anthropic
+    api_key_env: ANTHROPIC_API_KEY
+    temperature: 0
+
+  - id: openai-gpt-4o
+    vendor: OpenAI
+    model: gpt-4o
+    protocol: openai
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    temperature: 0
+
+  - id: google-gemini-2.5-pro
+    vendor: Google
+    model: gemini-2.5-pro
+    protocol: gemini
+    api_key_env: GEMINI_API_KEY
+    temperature: 0
+
+  - id: deepseek-chat
+    vendor: DeepSeek
+    model: deepseek-chat
+    protocol: openai
+    base_url: https://api.deepseek.com/v1
+    api_key_env: DEEPSEEK_API_KEY
+    temperature: 0
+
+  - id: alibaba-qwen-coder
+    vendor: Alibaba-Qwen
+    model: qwen-max
+    protocol: openai
+    base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    api_key_env: DASHSCOPE_API_KEY
+    temperature: 0
+
+  - id: zhipu-glm-4-plus
+    vendor: Zhipu-GLM
+    model: glm-4-plus
+    protocol: openai
+    base_url: https://open.bigmodel.cn/api/paas/v4
+    api_key_env: ZHIPU_API_KEY
+    temperature: 0
+
+  - id: moonshot-kimi
+    vendor: Moonshot-Kimi
+    model: moonshot-v1-32k
+    protocol: openai
+    base_url: https://api.moonshot.cn/v1
+    api_key_env: MOONSHOT_API_KEY
+    temperature: 0
+
+  - id: bytedance-doubao
+    vendor: ByteDance-Doubao
+    model: doubao-1-5-pro-32k-250115
+    protocol: openai
+    base_url: https://ark.cn-beijing.volces.com/api/v3
+    api_key_env: ARK_API_KEY
+    temperature: 0
+
+  - id: minimax-text-01
+    vendor: MiniMax
+    model: MiniMax-Text-01
+    protocol: openai
+    base_url: https://api.minimax.chat/v1
+    api_key_env: MINIMAX_API_KEY
+    temperature: 0
+
+  - id: openrouter-multi
+    vendor: OpenRouter
+    model: meta-llama/llama-3.3-70b-instruct
+    protocol: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0
+
+  - id: ollama-local-qwen
+    vendor: Ollama-Local
+    model: qwen2.5-coder:14b
+    protocol: openai
+    base_url: http://127.0.0.1:11434/v1
+    temperature: 0
