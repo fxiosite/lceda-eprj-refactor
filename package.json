@@ -8,9 +8,13 @@
   "engines": {
     "node": ">=22.18.0"
   },
+  "bin": {
+    "eprj-refactor": "./packages/cli/src/cli.ts"
+  },
   "scripts": {
     "test": "node --test packages/*/test/*.test.ts",
-    "inspect:breath555": "node packages/eprj3-parser/src/cli-inspect.ts cases/T1-breath555/project",
+    "cli": "node packages/cli/src/cli.ts",
+    "inspect:breath555": "node packages/cli/src/cli.ts inspect cases/T1-breath555/project",
     "probe:t1": "node packages/lceda-driver/src/probe-t1-replace.ts"
   }
 }

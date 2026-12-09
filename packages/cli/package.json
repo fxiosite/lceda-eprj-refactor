@@ -1,0 +1,12 @@
+{
+  "name": "@lceda-eprj-refactor/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "bin": {
+    "eprj-refactor": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
