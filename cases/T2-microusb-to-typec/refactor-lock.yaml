@@ -1,0 +1,59 @@
+# T2 基准工程约束锁配置：家用饮水机电机驱动板（Micro-USB -> Type-C 供电接口升级）
+# 严格锁定 50x34mm R2.5 板框、4 个 M3 安装孔外围接口（水泵电机端子 J2、按水开关 SW1）
+# 以及未涉改的保护/驱动/指示电路坐标与核心网络拓扑，仅允许升级左板边供电口 J1 并新增 CC1/CC2 下拉电阻。
+version: 1
+project: DISPENSER-MTR-V1
+description: >
+  模拟 10 年前（2015 年规范）Micro-USB 供电的家用饮水机直流水泵电机驱动板，
+  升级为 Type-C 16P 5A 供电接口并补齐两颗独立 5.1kΩ CC1/CC2 下拉电阻。
+
+locks:
+  board_outline:
+    locked: true
+    tolerance_mil: 0
+    baseline_mm:
+      width: 50
+      height: 34
+      corner_radius: 2.5
+  components:
+    - designator: J2
+      reason: 右板边 2P 直流水泵电机端子机械位置锁定
+      tolerance_mil: 0
+    - designator: SW1
+      reason: 面板按水轻触开关机械位置锁定
+      tolerance_mil: 0
+    - designator: Q1
+      reason: AO3400A 水泵驱动 MOSFET 位置锁定
+      tolerance_mil: 0
+    - designator: D2
+      reason: SS34 电机续流二极管位置锁定
+      tolerance_mil: 0
+    - designator: F1
+      reason: 1.1A PPTC 自恢复保险丝位置锁定
+      tolerance_mil: 0
+    - designator: C1
+      tolerance_mil: 0
+    - designator: C2
+      tolerance_mil: 0
+    - designator: C3
+      tolerance_mil: 0
+    - designator: R1
+      tolerance_mil: 0
+    - designator: R2
+      tolerance_mil: 0
+    - designator: R3
+      tolerance_mil: 0
+    - designator: R4
+      tolerance_mil: 0
+    - designator: D1
+      tolerance_mil: 0
+    - designator: D3
+      tolerance_mil: 0
+  # 未涉改下游业务网络（VBUS 与 GND 因 J1 换型与新增 R5/R6 下拉电阻按预期扩展）
+  protected_nets:
+    - 5V
+    - GATE_RAW
+    - MOS_G
+    - MOTOR_N
+    - PWR_LED_A
+    - PUMP_LED_A

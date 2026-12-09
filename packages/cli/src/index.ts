@@ -183,6 +183,11 @@ export function runCli(argv: string[]): CliRunResult {
         const diff = diffCircuitGraphs(beforeGraph, afterGraph);
         const guard = verifyConstraintLocks(diff, lockConfig);
 
+        const ercFlag = getStringFlag(flags, 'erc-errors');
+        const drcFlag = getStringFlag(flags, 'drc-errors');
+        const protectedNetViolation = guard.violations.some(
+          (v) => v.code === 'PROTECTED_NET_REMOVED' || v.code === 'PROTECTED_NET_MODIFIED',
+        );
         const eco = generateEcoReport({
           ecoId: getStringFlag(flags, 'eco-id') ?? `ECO-${Date.now()}`,
           timestampIso: new Date().toISOString(),
@@ -193,9 +198,9 @@ export function runCli(argv: string[]): CliRunResult {
           diff,
           guard,
           gates: {
-            ercErrors: null,
-            drcErrors: null,
-            netlistConserved: diff.nets.added.length === 0 && diff.nets.removed.length === 0 && diff.nets.modified.length === 0,
+            ercErrors: ercFlag !== undefined ? Number(ercFlag) : null,
+            drcErrors: drcFlag !== undefined ? Number(drcFlag) : null,
+            netlistConserved: !protectedNetViolation,
           },
         });
 

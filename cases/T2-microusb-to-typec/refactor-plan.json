@@ -1,0 +1,30 @@
+{
+  "planId": "PLAN-T2-MICROUSB-TO-TYPEC",
+  "intent": "将 2015 年 Micro-USB 家用饮水机电机驱动板供电口 J1 升级为 16P Type-C（C165948），补充两颗独立 5.1kΩ CC1/CC2 下拉电阻 R5/R6（C27834），严格保持 50x34mm 板框、4 颗安装孔、水泵端子 J2、按水开关 SW1 及全部未涉改器件 0 偏移",
+  "projectName": "DISPENSER-MTR-V1",
+  "operations": [
+    {
+      "op": "replace_component",
+      "designator": "J1",
+      "targetValue": "TYPE-C-16P",
+      "targetSupplierPart": "C165948",
+      "reason": "Upgrade Micro-USB 5P (C10418) to Type-C 16P 5A SMD (C165948) on left board edge"
+    },
+    {
+      "op": "add_component",
+      "designator": "R5",
+      "value": "5.1kΩ",
+      "supplierPart": "C27834",
+      "nets": { "1": "CC1", "2": "GND" },
+      "reason": "USB-C CC1 5.1kΩ pull-down resistor for 5V sink negotiation"
+    },
+    {
+      "op": "add_component",
+      "designator": "R6",
+      "value": "5.1kΩ",
+      "supplierPart": "C27834",
+      "nets": { "1": "CC2", "2": "GND" },
+      "reason": "USB-C CC2 5.1kΩ pull-down resistor for 5V sink negotiation"
+    }
+  ]
+}

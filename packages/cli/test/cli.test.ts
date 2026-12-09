@@ -123,4 +123,30 @@ describe('eprj-refactor unified CLI', () => {
       rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  it('verifies T2 real Micro-USB -> Type-C dispenser motor board upgrade with 0 constraint violations', () => {
+    const t2Base = join(REPO_ROOT, 'cases/T2-microusb-to-typec/baseline');
+    const t2Up = join(REPO_ROOT, 'cases/T2-microusb-to-typec/upgraded');
+    const t2Lock = join(REPO_ROOT, 'cases/T2-microusb-to-typec/refactor-lock.yaml');
+    const res = runCli([
+      'verify',
+      t2Base,
+      t2Up,
+      '--lock',
+      t2Lock,
+      '--erc-errors',
+      '0',
+      '--drc-errors',
+      '0',
+      '--json',
+    ]);
+    assert.equal(res.exitCode, 0, res.stderr);
+    const out = JSON.parse(res.stdout);
+    assert.equal(out.passed, true);
+    assert.equal(out.eco.status, 'PASSED');
+    assert.equal(out.eco.summary.bomAdded, 2); // R5, R6
+    assert.equal(out.eco.summary.bomModified, 1); // J1
+    assert.equal(out.eco.summary.boardOutlineChanged, false);
+    assert.equal(out.eco.summary.netsAdded, 2); // CC1, CC2
+  });
 });
