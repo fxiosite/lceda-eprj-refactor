@@ -1,0 +1,45 @@
+# Local oMLX benchmark configuration (http://127.0.0.1:8000/v1)
+# Run:
+#   node packages/bench/src/cli.ts --models packages/bench/models.omlx.yaml --out bench-logs/omlx --report BENCHMARK_OMLX.md
+models:
+  - id: omlx-qwen25-coder-7b
+    vendor: oMLX-Qwen2.5
+    model: Qwen2.5-Coder-7B-Instruct-4bit
+    protocol: openai
+    base_url: http://127.0.0.1:8000/v1
+    temperature: 0
+
+  - id: omlx-qwen35-9b
+    vendor: oMLX-Qwen3.5
+    model: Qwen3.5-9B-MLX-4bit
+    protocol: openai
+    base_url: http://127.0.0.1:8000/v1
+    temperature: 0
+
+  - id: omlx-qwen36-35b-a3b
+    vendor: oMLX-Qwen3.6
+    model: Qwen3.6-35B-A3B-4bit
+    protocol: openai
+    base_url: http://127.0.0.1:8000/v1
+    temperature: 0
+
+  - id: omlx-qwen4-35b-a3b
+    vendor: oMLX-Qwen4
+    model: Qwen4-35B-A3B-oQ4e-mtp
+    protocol: openai
+    base_url: http://127.0.0.1:8000/v1
+    temperature: 0
+
+  - id: omlx-gpt-oss-20b
+    vendor: oMLX-OpenAI-OSS
+    model: gpt-oss-20b-MXFP4-Q8
+    protocol: openai
+    base_url: http://127.0.0.1:8000/v1
+    temperature: 0
+
+  - id: omlx-inkling-2-mini
+    vendor: oMLX-Inkling
+    model: Inkling-2-Mini-4bit
+    protocol: openai
+    base_url: http://127.0.0.1:8000/v1
+    temperature: 0

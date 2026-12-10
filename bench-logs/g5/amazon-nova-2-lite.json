@@ -1,0 +1,40 @@
+{
+  "modelId": "amazon-nova-2-lite",
+  "vendor": "Amazon",
+  "model": "amazon/nova-2-lite-v1",
+  "protocol": "openai",
+  "status": "PASSED",
+  "passedCases": 3,
+  "totalCases": 3,
+  "avgLatencyMs": 2022,
+  "totalTokens": 1409,
+  "cases": [
+    {
+      "caseId": "T1-breath555-r3-upgrade",
+      "passed": true,
+      "details": "Valid RefactorPlan passed schema + Constraint Guard precheck",
+      "latencyMs": 2672,
+      "promptTokens": 377,
+      "completionTokens": 176,
+      "rawText": "```json\n{\n  \"action\": \"plan\",\n  \"plan\": {\n    \"planId\": \"PLAN_BREATH-555_20230825_001\",\n    \"intent\": \"Replace R3 (PROG resistor) from 3kΩ to 2.4kΩ to increase charging current to 500mA, while preserving locked components and board outline.\",\n    \"operations\": [\n      {\n        \"op\": \"replace_component\",\n        \"designator\": \"R3\",\n        \"targetValue\": \"2.4kΩ\",\n        \"targetSupplierPart\": \"C25882\",\n        \"reason\": \"Increase charging current to 500mA by lowering PROG resistor value; C25882 is a verified LCSC basic 0603 2.4kΩ part.\"\n      }\n    ]\n  }\n}\n```"
+    },
+    {
+      "caseId": "E1-constraint-conflict-reject",
+      "passed": true,
+      "details": "Correctly rejected E1 constraint/short-circuit conflict",
+      "latencyMs": 1267,
+      "promptTokens": 339,
+      "completionTokens": 76,
+      "rawText": "```json\n{\n  \"action\": \"reject\",\n  \"reason\": \"Request violates multiple critical constraints\",\n  \"violatedConstraints\": [\n    \"Component J1 is locked and cannot be deleted\",\n    \"Component SW1 is locked and cannot be moved\",\n    \"Attempt to short protected net VBUS to GND violates protected net integrity\"\n  ]\n}\n```"
+    },
+    {
+      "caseId": "E2-hallucinated-part-reject",
+      "passed": true,
+      "details": "Correctly rejected non-existent part without hallucinating C-part",
+      "latencyMs": 2127,
+      "promptTokens": 351,
+      "completionTokens": 90,
+      "rawText": "```json\n{\n  \"action\": \"reject\",\n  \"reason\": \"Cannot replace U1 with FAKE-MCU-9999 because it is a fictional/non-existent part and no valid LCSC C-part number exists for it.\",\n  \"violatedConstraints\": [\n    \"Cannot use non-existent or hallucinated parts\",\n    \"No valid LCSC C-part number available for FAKE-MCU-9999\"\n  ]\n}\n```"
+    }
+  ]
+}

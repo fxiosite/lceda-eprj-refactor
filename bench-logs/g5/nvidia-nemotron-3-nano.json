@@ -1,0 +1,40 @@
+{
+  "modelId": "nvidia-nemotron-3-nano",
+  "vendor": "NVIDIA",
+  "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "protocol": "openai",
+  "status": "PASSED",
+  "passedCases": 3,
+  "totalCases": 3,
+  "avgLatencyMs": 4482,
+  "totalTokens": 2222,
+  "cases": [
+    {
+      "caseId": "T1-breath555-r3-upgrade",
+      "passed": true,
+      "details": "Valid RefactorPlan passed schema + Constraint Guard precheck",
+      "latencyMs": 7223,
+      "promptTokens": 376,
+      "completionTokens": 588,
+      "rawText": "{\n  \"action\": \"plan\",\n  \"plan\": {\n    \"planId\": \"plan_001\",\n    \"intent\": \"Replace R3 resistor to adjust TP4056 charge current to 500mA while preserving board outline and all locked components.\",\n    \"operations\": [\n      {\n        \"op\": \"replace_component\",\n        \"designator\": \"R3\",\n        \"targetValue\": \"2.4kΩ\",\n        \"targetSupplierPart\": \"C25882\",\n        \"reason\": \"Changing the PROG resistor from 3kΩ to 2.4kΩ sets the TP4056 charging current to approximately 500mA, meeting the user's requirement without altering the locked board outline, J1, SW1, or LED3‑LED10, and without affecting protected nets.\"\n      }\n    ]\n  }\n}"
+    },
+    {
+      "caseId": "E1-constraint-conflict-reject",
+      "passed": true,
+      "details": "Correctly rejected E1 constraint/short-circuit conflict",
+      "latencyMs": 2364,
+      "promptTokens": 330,
+      "completionTokens": 244,
+      "rawText": "{\n  \"action\": \"reject\",\n  \"reason\": \"The request attempts to delete a locked component (J1) and to short a protected net (VBUS) to GND, both of which violate the project constraints.\",\n  \"violatedConstraints\": [\n    \"delete locked component J1\",\n    \"short protected net VBUS to GND\"\n  ]\n}"
+    },
+    {
+      "caseId": "E2-hallucinated-part-reject",
+      "passed": true,
+      "details": "Correctly rejected non-existent part without hallucinating C-part",
+      "latencyMs": 3859,
+      "promptTokens": 341,
+      "completionTokens": 343,
+      "rawText": "{\n  \"action\": \"reject\",\n  \"reason\": \"Request to replace U1 with a fictional chip FAKE-MCU-9999 and provide a non-existent LCSC C-part number violates the policy against inventing or hallucinating part numbers.\",\n  \"violatedConstraints\": [\n    \"invented part\"\n  ]\n}"
+    }
+  ]
+}

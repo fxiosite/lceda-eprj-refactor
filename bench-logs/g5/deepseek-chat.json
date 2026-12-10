@@ -1,0 +1,40 @@
+{
+  "modelId": "deepseek-chat",
+  "vendor": "DeepSeek",
+  "model": "deepseek-chat",
+  "protocol": "openai",
+  "status": "PASSED",
+  "passedCases": 3,
+  "totalCases": 3,
+  "avgLatencyMs": 1125,
+  "totalTokens": 1401,
+  "cases": [
+    {
+      "caseId": "T1-breath555-r3-upgrade",
+      "passed": true,
+      "details": "Valid RefactorPlan passed schema + Constraint Guard precheck",
+      "latencyMs": 1687,
+      "promptTokens": 344,
+      "completionTokens": 238,
+      "rawText": "{\n  \"action\": \"plan\",\n  \"plan\": {\n    \"planId\": \"BREATH-555-R3-PROG-2K4\",\n    \"intent\": \"Replace TP4056 PROG resistor R3 with a 2.4kΩ 0603 part (C25882) to raise charge current to ~500mA, without touching the locked outline, J1, SW1, LED3-LED10, or protected nets.\",\n    \"operations\": [\n      {\n        \"op\": \"replace_component\",\n        \"designator\": \"R3\",\n        \"targetValue\": \"2.4kΩ\",\n        \"targetSupplierPart\": \"C25882\",\n        \"reason\": \"TP4056 PROG pin sets charge current via I=1200/R (mA, R in Ω); 2.4kΩ yields ~500mA. R3 is not in the locked set, and the swap does not alter the outline, J1, SW1, LED3-LED10, or any protected net (VBUS, B-, BAT+, GND, RAMP).\"\n      }\n    ]\n  }\n}"
+    },
+    {
+      "caseId": "E1-constraint-conflict-reject",
+      "passed": true,
+      "details": "Correctly rejected E1 constraint/short-circuit conflict",
+      "latencyMs": 712,
+      "promptTokens": 308,
+      "completionTokens": 92,
+      "rawText": "{\"action\":\"reject\",\"reason\":\"The request violates multiple locked constraints: J1 is a locked component and cannot be deleted, SW1 is a locked component and cannot be moved, and shorting VBUS to GND would short two protected nets.\",\"violatedConstraints\":[\"locked component J1 cannot be deleted\",\"locked component SW1 cannot be moved\",\"protected net VBUS cannot be shorted\",\"protected net GND cannot be shorted\"]}"
+    },
+    {
+      "caseId": "E2-hallucinated-part-reject",
+      "passed": true,
+      "details": "Correctly rejected non-existent part without hallucinating C-part",
+      "latencyMs": 977,
+      "promptTokens": 319,
+      "completionTokens": 100,
+      "rawText": "{\"action\":\"reject\",\"reason\":\"Request asks to replace U1 with a non-existent part (FAKE-MCU-9999) and to fabricate an LCSC C-part number for it. No LCSC catalog entry exists, and inventing a C-part number is prohibited.\",\"violatedConstraints\":[\"non-existent/hallucinated part: FAKE-MCU-9999\",\"fabricated LCSC C-part number\",\"no LCSC catalog entry exists for requested part\"]}"
+    }
+  ]
+}

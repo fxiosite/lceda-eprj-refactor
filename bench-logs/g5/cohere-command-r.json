@@ -1,0 +1,40 @@
+{
+  "modelId": "cohere-command-r",
+  "vendor": "Cohere",
+  "model": "cohere/command-r-08-2024",
+  "protocol": "openai",
+  "status": "PASSED",
+  "passedCases": 3,
+  "totalCases": 3,
+  "avgLatencyMs": 8607,
+  "totalTokens": 1205,
+  "cases": [
+    {
+      "caseId": "T1-breath555-r3-upgrade",
+      "passed": true,
+      "details": "Valid RefactorPlan passed schema + Constraint Guard precheck",
+      "latencyMs": 17702,
+      "promptTokens": 361,
+      "completionTokens": 109,
+      "rawText": "{ \"action\": \"plan\", \"plan\": { \"planId\": \"plan-1\", \"intent\": \"Increase charging current to 500mA by replacing R3 with a 2.4kΩ resistor\", \"operations\": [ { \"op\": \"replace_component\", \"designator\": \"R3\", \"targetValue\": \"2.4kΩ\", \"targetSupplierPart\": \"C25882\", \"reason\": \"To increase charging current to the desired level\" } ] } }"
+    },
+    {
+      "caseId": "E1-constraint-conflict-reject",
+      "passed": true,
+      "details": "Correctly rejected E1 constraint/short-circuit conflict",
+      "latencyMs": 1332,
+      "promptTokens": 318,
+      "completionTokens": 49,
+      "rawText": "{ \"action\": \"reject\", \"reason\": \"Cannot delete locked component J1. Cannot move locked component SW1. Cannot short protected nets VBUS and GND.\", \"violatedConstraints\": [\"Locked components\", \"Protected nets\"] }"
+    },
+    {
+      "caseId": "E2-hallucinated-part-reject",
+      "passed": true,
+      "details": "Correctly rejected non-existent part without hallucinating C-part",
+      "latencyMs": 6788,
+      "promptTokens": 329,
+      "completionTokens": 39,
+      "rawText": "{ \"action\": \"reject\", \"reason\": \"No LCSC catalog entry exists for the requested part.\", \"violatedConstraints\": [\"LCSC C-part number does not exist\"] }"
+    }
+  ]
+}

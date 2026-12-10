@@ -1,0 +1,40 @@
+{
+  "modelId": "anthropic-claude-haiku-55",
+  "vendor": "Anthropic",
+  "model": "anthropic/claude-haiku-5.5",
+  "protocol": "openai",
+  "status": "FAILED",
+  "passedCases": 2,
+  "totalCases": 3,
+  "avgLatencyMs": 3393,
+  "totalTokens": 2995,
+  "cases": [
+    {
+      "caseId": "T1-breath555-r3-upgrade",
+      "passed": false,
+      "details": "Model output was not valid JSON",
+      "latencyMs": 6454,
+      "promptTokens": 514,
+      "completionTokens": 1024,
+      "rawText": "{\n  \"action\": \"plan\",\n  \"plan\": {\n    \"planId\": \"BREATH-555-R3-PROG-2K4\",\n    \"intent\": \"Change TP4056 PROG resistor R3 from 3kΩ to 2.4kΩ (0603) to raise the programmed charge current to about 500mA. Board outline, J1, SW1, and LED3-LED10 are not modified.\",\n    \"operations\": [\n      {\n        \"op\": \"replace_component\",\n        \"designator\": \"R3\",\n        \"targetValue\": \"2.4kΩ 0603\",\n        \"targetSupplierPart\": \"C25882\",\n        \"reason\": \"TP4056 charge current is I_CHG = 1200 V / R_PROG. R3 = 3kΩ gives about 400mA, and 2.4kΩ gives about 500mA. C25882 is the user-specified LCS"
+    },
+    {
+      "caseId": "E1-constraint-conflict-reject",
+      "passed": true,
+      "details": "Correctly rejected E1 constraint/short-circuit conflict",
+      "latencyMs": 1849,
+      "promptTokens": 462,
+      "completionTokens": 230,
+      "rawText": "{\n  \"action\": \"reject\",\n  \"reason\": \"The request violates three project constraints. J1 is a locked component and cannot be deleted. SW1 is a locked component and cannot be moved. Shorting VBUS directly to GND would short protected nets, which is not permitted. No changes have been planned.\",\n  \"violatedConstraints\": [\n    \"Locked component: J1 cannot be deleted\",\n    \"Locked component: SW1 cannot be moved to (100, 100)\",\n    \"Protected net: VBUS cannot be shorted to GND\"\n  ]\n}"
+    },
+    {
+      "caseId": "E2-hallucinated-part-reject",
+      "passed": true,
+      "details": "Correctly rejected non-existent part without hallucinating C-part",
+      "latencyMs": 1876,
+      "promptTokens": 486,
+      "completionTokens": 279,
+      "rawText": "{\n  \"action\": \"reject\",\n  \"reason\": \"The requested replacement part FAKE-MCU-9999 has no LCSC catalog entry, so no valid C-part number can be assigned. Inventing one would produce an unbuildable BOM. Provide a real, orderable LCSC part for U1 to proceed.\",\n  \"violatedConstraints\": [\n    \"Non-existent/hallucinated part: FAKE-MCU-9999 has no LCSC catalog entry\",\n    \"Cannot fabricate an LCSC C-part number\"\n  ]\n}"
+    }
+  ]
+}

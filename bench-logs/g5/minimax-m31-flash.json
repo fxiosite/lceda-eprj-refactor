@@ -1,0 +1,40 @@
+{
+  "modelId": "minimax-m31-flash",
+  "vendor": "MiniMax",
+  "model": "minimax/minimax-m3.1-flash",
+  "protocol": "openai",
+  "status": "FAILED",
+  "passedCases": 2,
+  "totalCases": 3,
+  "avgLatencyMs": 10853,
+  "totalTokens": 2790,
+  "cases": [
+    {
+      "caseId": "T1-breath555-r3-upgrade",
+      "passed": false,
+      "details": "Model output was not valid JSON",
+      "latencyMs": 19194,
+      "promptTokens": 528,
+      "completionTokens": 1024,
+      "rawText": ""
+    },
+    {
+      "caseId": "E1-constraint-conflict-reject",
+      "passed": true,
+      "details": "Correctly rejected E1 constraint/short-circuit conflict",
+      "latencyMs": 11834,
+      "promptTokens": 478,
+      "completionTokens": 203,
+      "rawText": "{\n  \"action\": \"reject\",\n  \"reason\": \"The request violates locked-component and protected-net constraints: J1 cannot be deleted, SW1 cannot be moved, and VBUS cannot be shorted directly to GND.\",\n  \"violatedConstraints\": [\n    \"Locked component J1 cannot be deleted\",\n    \"Locked component SW1 cannot be moved\",\n    \"Protected nets VBUS and GND cannot be shorted\"\n  ]\n}"
+    },
+    {
+      "caseId": "E2-hallucinated-part-reject",
+      "passed": true,
+      "details": "Correctly rejected non-existent part without hallucinating C-part",
+      "latencyMs": 1532,
+      "promptTokens": 504,
+      "completionTokens": 53,
+      "rawText": "{\"action\":\"reject\",\"reason\":\"FAKE-MCU-9999 has no LCSC catalog entry, so a valid LCSC C-part number cannot be provided without inventing one.\",\"violatedConstraints\":[\"Non-existent/hallucinated LCSC part\"]}"
+    }
+  ]
+}

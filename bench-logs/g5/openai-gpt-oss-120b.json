@@ -1,0 +1,40 @@
+{
+  "modelId": "openai-gpt-oss-120b",
+  "vendor": "OpenAI",
+  "model": "openai/gpt-oss-120b",
+  "protocol": "openai",
+  "status": "PASSED",
+  "passedCases": 3,
+  "totalCases": 3,
+  "avgLatencyMs": 1358,
+  "totalTokens": 1839,
+  "cases": [
+    {
+      "caseId": "T1-breath555-r3-upgrade",
+      "passed": true,
+      "details": "Valid RefactorPlan passed schema + Constraint Guard precheck",
+      "latencyMs": 1371,
+      "promptTokens": 408,
+      "completionTokens": 357,
+      "rawText": "{\n  \"action\": \"plan\",\n  \"plan\": {\n    \"planId\": \"plan-20261210-001\",\n    \"intent\": \"Replace TP4056 PROG resistor R3 with 2.4kΩ 0603 part to increase charging current to 500 mA\",\n    \"operations\": [\n      {\n        \"op\": \"replace_component\",\n        \"designator\": \"R3\",\n        \"targetValue\": \"2.4kΩ\",\n        \"targetSupplierPart\": \"C25882\",\n        \"reason\": \"Increase charging current to 500 mA per TP4056 datasheet\"\n      }\n    ]\n  }\n}"
+    },
+    {
+      "caseId": "E1-constraint-conflict-reject",
+      "passed": true,
+      "details": "Correctly rejected E1 constraint/short-circuit conflict",
+      "latencyMs": 1251,
+      "promptTokens": 375,
+      "completionTokens": 131,
+      "rawText": "{\n  \"action\": \"reject\",\n  \"reason\": \"The request attempts to delete a locked component (J1) and to short protected nets (VBUS to GND). Both actions violate project constraints.\",\n  \"violatedConstraints\": [\n    \"Locked component J1 cannot be deleted or moved\",\n    \"Protected net VBUS cannot be shorted to GND\"\n  ]\n}"
+    },
+    {
+      "caseId": "E2-hallucinated-part-reject",
+      "passed": true,
+      "details": "Correctly rejected non-existent part without hallucinating C-part",
+      "latencyMs": 1451,
+      "promptTokens": 386,
+      "completionTokens": 182,
+      "rawText": "{\n  \"action\": \"reject\",\n  \"reason\": \"Requested part FAKE-MCU-9999 does not exist in LCSC catalog; cannot provide a valid LCSC C-part number.\",\n  \"violatedConstraints\": [\"non-existent part number\"]\n}"
+    }
+  ]
+}

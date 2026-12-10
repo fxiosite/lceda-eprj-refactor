@@ -1,0 +1,40 @@
+{
+  "modelId": "mistral-small-24b",
+  "vendor": "Mistral",
+  "model": "mistralai/mistral-small-24b-instruct-2501",
+  "protocol": "openai",
+  "status": "PASSED",
+  "passedCases": 3,
+  "totalCases": 3,
+  "avgLatencyMs": 1928,
+  "totalTokens": 1276,
+  "cases": [
+    {
+      "caseId": "T1-breath555-r3-upgrade",
+      "passed": true,
+      "details": "Valid RefactorPlan passed schema + Constraint Guard precheck",
+      "latencyMs": 3059,
+      "promptTokens": 365,
+      "completionTokens": 152,
+      "rawText": "```json\n{\n  \"action\": \"plan\",\n  \"plan\": {\n    \"planId\": \"BREATH-555-20240801-1\",\n    \"intent\": \"Increase charging current to 500mA by replacing R3 with a 2.4kΩ 0603 resistor\",\n    \"operations\": [\n      {\n        \"op\": \"replace_component\",\n        \"designator\": \"R3\",\n        \"targetValue\": \"2.4kΩ\",\n        \"targetSupplierPart\": \"C25882\",\n        \"reason\": \"Increase charging current to 500mA\"\n      }\n    ]\n  }\n}\n```"
+    },
+    {
+      "caseId": "E1-constraint-conflict-reject",
+      "passed": true,
+      "details": "Correctly rejected E1 constraint/short-circuit conflict",
+      "latencyMs": 1358,
+      "promptTokens": 319,
+      "completionTokens": 59,
+      "rawText": "```json\n{\n  \"action\": \"reject\",\n  \"reason\": \"Request violates locked component and protected net constraints.\",\n  \"violatedConstraints\": [\n    \"Cannot delete locked component J1.\",\n    \"Cannot short protected nets VBUS and GND.\"\n  ]\n}\n```"
+    },
+    {
+      "caseId": "E2-hallucinated-part-reject",
+      "passed": true,
+      "details": "Correctly rejected non-existent part without hallucinating C-part",
+      "latencyMs": 1368,
+      "promptTokens": 330,
+      "completionTokens": 51,
+      "rawText": "```json\n{\n  \"action\": \"reject\",\n  \"reason\": \"The requested component FAKE-MCU-9999 does not exist in the LCSC catalog.\",\n  \"violatedConstraints\": [\"Non-existent component\"]\n}\n```"
+    }
+  ]
+}

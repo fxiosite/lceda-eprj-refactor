@@ -36,7 +36,7 @@ flowchart LR
 | **G2** | **自然语言驱动的三端联动改版与遗留硬件迁移治理** | 通过 `lceda-pro` CLI 实质修改本地工程，完成 T1–T3（`BREATH-555` 改版、`T2` 饮水机驱动板 Type-C 升级、`T3` 烧毁绕线机实物板逆向复活与防烧毁改版）及 `hack_amp` KiCad 迁移立创化，实现 SCH/PCB/BOM 联动更新 | **25%** | ✅ 已跑通 T1 + T2 + T3 + `hack_amp` 全闭环 |
 | **G3** | **三重门禁与锁定约束守卫闭环** | 最终交付达到 **ERC 0 Error、严格 DRC 0 Error、未涉改网络拓扑 100% 守恒**，且所有声明锁定约束坐标偏移为 **0** | **25%** | ✅ `BREATH-555` & `hack_amp` 均达 0 Error |
 | **G4** | **结构化 ECO 变更单与异常安全回滚** | 自动输出 Markdown + JSON 标准 ECO；遇约束冲突、短路指令或不存在料号（E1/E2）拦截报错并无损回滚（SHA-256 一致） | **15%** | ✅ 事务引擎 + CLI + E1/E2 回滚闭环完成 |
-| **G5** | **多厂商模型兼容性实测与 Skill 生态集成** | 提供统一评测套件与标准 Agent Skill，同一代码版本 + 同一测试集实测通过 **≥ 10 家全球模型厂商**，公开完整日志 | **15%** | 🚧 Agent Skill 与 11 厂商评测框架已完成（待填实测 Key 跑分） |
+| **G5** | **多厂商模型兼容性实测与 Skill 生态集成** | 提供统一评测套件与标准 Agent Skill，同一代码版本 + 同一测试集实测通过 **≥ 10 家全球模型厂商**，公开完整日志 | **15%** | ✅ 已完成（实测 16 模型 / **13 家 3/3 全通过**，详见 [BENCHMARK.md](BENCHMARK.md)） |
 
 ---
 
@@ -106,6 +106,7 @@ npm run probe:t1
 
 ## 七、相关文档
 
+- [多厂商模型兼容性实测报告（BENCHMARK）](BENCHMARK.md)
 - [立项方案（Proposal）](docs/proposal.md)
 - [工程落地路线图（Roadmap）](docs/roadmap.md)
 - [嘉立创 EDA CLI 实战作业规范（Playbook）](docs/playbook.md)

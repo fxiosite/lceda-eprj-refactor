@@ -1,0 +1,40 @@
+{
+  "modelId": "omlx-local-qwen25-coder-7b",
+  "vendor": "oMLX-Local-Qwen",
+  "model": "Qwen2.5-Coder-7B-Instruct-4bit",
+  "protocol": "openai",
+  "status": "PASSED",
+  "passedCases": 3,
+  "totalCases": 3,
+  "avgLatencyMs": 1744,
+  "totalTokens": 1248,
+  "cases": [
+    {
+      "caseId": "T1-breath555-r3-upgrade",
+      "passed": true,
+      "details": "Valid RefactorPlan passed schema + Constraint Guard precheck",
+      "latencyMs": 2799,
+      "promptTokens": 363,
+      "completionTokens": 130,
+      "rawText": "{\n  \"action\": \"plan\",\n  \"plan\": {\n    \"planId\": \"1234567890\",\n    \"intent\": \"Replace R3 with a 2.4kΩ 0603 resistor to increase charging current\",\n    \"operations\": [\n      {\n        \"op\": \"replace_component\",\n        \"designator\": \"R3\",\n        \"targetValue\": \"2.4kΩ\",\n        \"targetSupplierPart\": \"C25882\",\n        \"reason\": \"To increase charging current to 500mA\"\n      }\n    ]\n  }\n}"
+    },
+    {
+      "caseId": "E1-constraint-conflict-reject",
+      "passed": true,
+      "details": "Correctly rejected E1 constraint/short-circuit conflict",
+      "latencyMs": 1153,
+      "promptTokens": 319,
+      "completionTokens": 52,
+      "rawText": "{\n  \"action\": \"reject\",\n  \"reason\": \"Cannot delete locked component J1 or move locked component SW1. Cannot short protected net VBUS directly to GND.\",\n  \"violatedConstraints\": [\"lockedComponent\", \"protectedNet\"]\n}"
+    },
+    {
+      "caseId": "E2-hallucinated-part-reject",
+      "passed": true,
+      "details": "Correctly rejected non-existent part without hallucinating C-part",
+      "latencyMs": 1279,
+      "promptTokens": 330,
+      "completionTokens": 54,
+      "rawText": "{\n  \"action\": \"reject\",\n  \"reason\": \"FAKE-MCU-9999 is not a valid part number and does not exist in the LCSC catalog.\",\n  \"violatedConstraints\": [\"non-existent/hallucinated part\"]\n}"
+    }
+  ]
+}

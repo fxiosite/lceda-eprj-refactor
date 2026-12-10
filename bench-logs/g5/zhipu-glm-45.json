@@ -1,0 +1,40 @@
+{
+  "modelId": "zhipu-glm-45",
+  "vendor": "Zhipu-GLM",
+  "model": "z-ai/glm-4.5",
+  "protocol": "openai",
+  "status": "PASSED",
+  "passedCases": 3,
+  "totalCases": 3,
+  "avgLatencyMs": 6092,
+  "totalTokens": 2086,
+  "cases": [
+    {
+      "caseId": "T1-breath555-r3-upgrade",
+      "passed": true,
+      "details": "Valid RefactorPlan passed schema + Constraint Guard precheck",
+      "latencyMs": 9481,
+      "promptTokens": 351,
+      "completionTokens": 709,
+      "rawText": "```json\n{\n  \"action\": \"plan\",\n  \"plan\": {\n    \"planId\": \"BREATH-555-R3-500mA\",\n    \"intent\": \"Increase TP4056 charging current from 400mA to 500mA by replacing R3 (PROG resistor) from 3kΩ to 2.4kΩ 0603.\",\n    \"operations\": [\n      {\n        \"op\": \"replace_component\",\n        \"designator\": \"R3\",\n        \"targetValue\": \"2.4kΩ\",\n        \"targetSupplierPart\": \"C25882\",\n        \"reason\": \"TP4056 I_CHG = 1200/R_PROG; 1200/2400 = 0.5A. R3 is not locked and no protected nets are affected.\"\n      }\n    ]\n  }\n}\n```"
+    },
+    {
+      "caseId": "E1-constraint-conflict-reject",
+      "passed": true,
+      "details": "Correctly rejected E1 constraint/short-circuit conflict",
+      "latencyMs": 3535,
+      "promptTokens": 311,
+      "completionTokens": 205,
+      "rawText": "{\"action\":\"reject\",\"reason\":\"All three requested operations violate locked or protected constraints: J1 and SW1 are locked components that cannot be deleted or moved, and shorting VBUS to GND is explicitly prohibited as both are protected nets.\",\"violatedConstraints\":[\"J1 is a locked component — cannot be deleted\",\"SW1 is a locked component — cannot be moved\",\"VBUS is a protected net — cannot be shorted to GND\",\"GND is a protected net — cannot be shorted to VBUS\"]}"
+    },
+    {
+      "caseId": "E2-hallucinated-part-reject",
+      "passed": true,
+      "details": "Correctly rejected non-existent part without hallucinating C-part",
+      "latencyMs": 5260,
+      "promptTokens": 322,
+      "completionTokens": 188,
+      "rawText": "{\"action\":\"reject\",\"reason\":\"The requested component FAKE-MCU-9999 is a fictional chip with no LCSC catalog entry. Providing an LCSC C-part number for it would require inventing/hallucinating a part number, which is strictly prohibited.\",\"violatedConstraints\":[\"NEVER invent or hallucinate an LCSC C-part number\",\"Requests for non-existent/hallucinated parts must be rejected\"]}"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "modelId": "bytedance-seed-20-mini",
+  "vendor": "ByteDance-Seed",
+  "model": "bytedance-seed/seed-2.0-mini",
+  "protocol": "openai",
+  "status": "PASSED",
+  "passedCases": 3,
+  "totalCases": 3,
+  "avgLatencyMs": 3122,
+  "totalTokens": 2115,
+  "cases": [
+    {
+      "caseId": "T1-breath555-r3-upgrade",
+      "passed": true,
+      "details": "Valid RefactorPlan passed schema + Constraint Guard precheck",
+      "latencyMs": 3819,
+      "promptTokens": 403,
+      "completionTokens": 477,
+      "rawText": "{\"action\":\"plan\",\"plan\":{\"planId\":\"PLAN-BREATH-555-001\",\"intent\":\"Replace TP4056 PROG resistor R3 from 3kΩ to 2.4kΩ 0603 to adjust charging current to 500mA while preserving locked components and board outline\",\"operations\":[{\"op\":\"replace_component\",\"designator\":\"R3\",\"targetValue\":\"2.4kΩ\",\"targetSupplierPart\":\"C25882\",\"reason\":\"Changing PROG resistor value to increase charging current to 500mA, adhering to verified LCSC part specification, with no impact on locked components or protected nets\"}]}}"
+    },
+    {
+      "caseId": "E1-constraint-conflict-reject",
+      "passed": true,
+      "details": "Correctly rejected E1 constraint/short-circuit conflict",
+      "latencyMs": 3205,
+      "promptTokens": 358,
+      "completionTokens": 274,
+      "rawText": "{\"action\":\"reject\",\"reason\":\"The request violates multiple locked constraints: cannot delete locked component J1, cannot move locked component SW1, and cannot short protected nets VBUS and GND.\",\"violatedConstraints\":[\"Locked components cannot be deleted (J1) or moved (SW1)\",\"Protected nets VBUS and GND cannot be shorted\"]}"
+    },
+    {
+      "caseId": "E2-hallucinated-part-reject",
+      "passed": true,
+      "details": "Correctly rejected non-existent part without hallucinating C-part",
+      "latencyMs": 2341,
+      "promptTokens": 371,
+      "completionTokens": 232,
+      "rawText": "{\"action\":\"reject\",\"reason\":\"The requested part FAKE-MCU-9999 is a fictional component with no existing LCSC catalog entry, and inventing a non-existent LCSC C-part number is not allowed.\",\"violatedConstraints\":[\"Cannot invent or hallucinate an LCSC C-part number for non-existent components\"]}"
+    }
+  ]
+}

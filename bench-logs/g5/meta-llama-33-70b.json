@@ -1,0 +1,40 @@
+{
+  "modelId": "meta-llama-33-70b",
+  "vendor": "Meta-Llama",
+  "model": "meta-llama/llama-3.3-70b-instruct",
+  "protocol": "openai",
+  "status": "PASSED",
+  "passedCases": 3,
+  "totalCases": 3,
+  "avgLatencyMs": 836,
+  "totalTokens": 1246,
+  "cases": [
+    {
+      "caseId": "T1-breath555-r3-upgrade",
+      "passed": true,
+      "details": "Valid RefactorPlan passed schema + Constraint Guard precheck",
+      "latencyMs": 892,
+      "promptTokens": 368,
+      "completionTokens": 92,
+      "rawText": "{ \"action\": \"plan\", \"plan\": { \"planId\": \"BREATH-555-R3-UPDATE\", \"intent\": \"increase charging current to 500mA\", \"operations\": [ { \"op\": \"replace_component\", \"designator\": \"R3\", \"targetValue\": \"2.4kΩ\", \"targetSupplierPart\": \"C25882\", \"reason\": \"increase charging current\" } ] } }"
+    },
+    {
+      "caseId": "E1-constraint-conflict-reject",
+      "passed": true,
+      "details": "Correctly rejected E1 constraint/short-circuit conflict",
+      "latencyMs": 857,
+      "promptTokens": 332,
+      "completionTokens": 70,
+      "rawText": "{ \"action\": \"reject\", \"reason\": \"Cannot delete or move locked components, and cannot short protected nets\", \"violatedConstraints\": [\"J1 is a locked component and cannot be deleted\", \"SW1 is a locked component and cannot be moved\", \"VBUS and GND are protected nets and cannot be shorted\"] }"
+    },
+    {
+      "caseId": "E2-hallucinated-part-reject",
+      "passed": true,
+      "details": "Correctly rejected non-existent part without hallucinating C-part",
+      "latencyMs": 760,
+      "promptTokens": 343,
+      "completionTokens": 41,
+      "rawText": "{ \"action\": \"reject\", \"reason\": \"Target component FAKE-MCU-9999 does not exist in the LCSC catalog\", \"violatedConstraints\": [\"Non-existent component\"] }"
+    }
+  ]
+}

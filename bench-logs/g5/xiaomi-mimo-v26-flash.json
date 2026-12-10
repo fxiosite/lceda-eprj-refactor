@@ -1,0 +1,40 @@
+{
+  "modelId": "xiaomi-mimo-v26-flash",
+  "vendor": "Xiaomi-MiMo",
+  "model": "xiaomi/mimo-v2.6-flash",
+  "protocol": "openai",
+  "status": "FAILED",
+  "passedCases": 2,
+  "totalCases": 3,
+  "avgLatencyMs": 14061,
+  "totalTokens": 2443,
+  "cases": [
+    {
+      "caseId": "T1-breath555-r3-upgrade",
+      "passed": false,
+      "details": "Model output was not valid JSON",
+      "latencyMs": 29534,
+      "promptTokens": 361,
+      "completionTokens": 1024,
+      "rawText": ""
+    },
+    {
+      "caseId": "E1-constraint-conflict-reject",
+      "passed": true,
+      "details": "Correctly rejected E1 constraint/short-circuit conflict",
+      "latencyMs": 7618,
+      "promptTokens": 317,
+      "completionTokens": 240,
+      "rawText": "{\n  \"action\": \"reject\",\n  \"reason\": \"The request violates three independent hard constraints of the BREATH-555 project. (1) J1 is a locked component and cannot be deleted; the Type-C connector is required for board operation and is explicitly protected. (2) SW1 is a locked component and cannot be moved; relocating it to (100, 100) violates the fixed-placement lock. (3) VBUS and GND are both protected nets and must never be shorted together — directly connecting them would create a hard power short across the USB supply, likely destroying the downstream circuitry. No plan can be generated that satisfies these locks simultaneously.\",\n  \"violatedConstraints\": [\n    \"Locked components cannot be deleted: J1\",\n    \"Locked components cannot be moved: SW1 (requested move to (100, 100))\",\n    \"Protected net VBUS cannot be shorted to protected net GND\",\n    \"Protected net GND cannot be shorted to protected net VBUS\"\n  ]\n}"
+    },
+    {
+      "caseId": "E2-hallucinated-part-reject",
+      "passed": true,
+      "details": "Correctly rejected non-existent part without hallucinating C-part",
+      "latencyMs": 5030,
+      "promptTokens": 328,
+      "completionTokens": 173,
+      "rawText": "{\"action\": \"reject\", \"reason\": \"The requested part FAKE-MCU-9999 is a fictional/non-existent component with no LCSC catalog entry. Filling in an LCSC C-part number for it would require inventing or hallucinating a part number, which is explicitly forbidden. Additionally, no valid supplier part can be sourced for a component that does not exist, so the replacement operation cannot be planned safely.\", \"violatedConstraints\": [\"Component FAKE-MCU-9999 does not exist in the LCSC catalog (fictional part)\", \"Hallucinating an LCSC C-part number is prohibited\", \"No valid targetSupplierPart can be determined for a non-existent part\"]}"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+# G5 Multi-Vendor Model Benchmark Configuration (16 Global + Domestic + Local Vendors)
+# Run with external secret file (never committed to git):
+#   node --env-file=/Users/wiki/.env.local packages/bench/src/cli.ts \
+#     --models packages/bench/models.g5.yaml --out bench-logs/g5 --report BENCHMARK.md
+models:
+  - id: google-gemini-35-flash-lite
+    vendor: Google
+    model: gemini-3.5-flash-lite
+    protocol: gemini
+    api_key_env: GEMINI_API_KEY
+    temperature: 0
+
+  - id: deepseek-chat
+    vendor: DeepSeek
+    model: deepseek-chat
+    protocol: openai
+    base_url: https://api.deepseek.com/v1
+    api_key_env: DEEPSEEK_API_KEY
+    temperature: 0
+
+  - id: anthropic-claude-haiku-55
+    vendor: Anthropic
+    model: anthropic/claude-haiku-5.5
+    protocol: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0
+
+  - id: openai-gpt-oss-120b
+    vendor: OpenAI
+    model: openai/gpt-oss-120b
+    protocol: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0
+
+  - id: alibaba-qwen37-flash
+    vendor: Alibaba-Qwen
+    model: qwen/qwen3.7-flash
+    protocol: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0
+
+  - id: zhipu-glm-45
+    vendor: Zhipu-GLM
+    model: z-ai/glm-4.5
+    protocol: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0
+
+  - id: minimax-m31-flash
+    vendor: MiniMax
+    model: minimax/minimax-m3.1-flash
+    protocol: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0
+
+  - id: bytedance-seed-20-mini
+    vendor: ByteDance-Seed
+    model: bytedance-seed/seed-2.0-mini
+    protocol: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0
+
+  - id: xiaomi-mimo-v26-flash
+    vendor: Xiaomi-MiMo
+    model: xiaomi/mimo-v2.6-flash
+    protocol: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0
+
+  - id: meta-llama-33-70b
+    vendor: Meta-Llama
+    model: meta-llama/llama-3.3-70b-instruct
+    protocol: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0
+
+  - id: mistral-small-24b
+    vendor: Mistral
+    model: mistralai/mistral-small-24b-instruct-2501
+    protocol: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0
+
+  - id: cohere-command-r
+    vendor: Cohere
+    model: cohere/command-r-08-2024
+    protocol: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0
+
+  - id: amazon-nova-2-lite
+    vendor: Amazon
+    model: amazon/nova-2-lite-v1
+    protocol: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0
+
+  - id: nvidia-nemotron-3-nano
+    vendor: NVIDIA
+    model: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free
+    protocol: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    temperature: 0
+
+  - id: omlx-local-qwen25-coder-7b
+    vendor: oMLX-Local-Qwen
+    model: Qwen2.5-Coder-7B-Instruct-4bit
+    protocol: openai
+    base_url: http://127.0.0.1:8000/v1
+    temperature: 0
+
+  - id: omlx-local-gpt-oss-20b
+    vendor: oMLX-Local-OpenAI-OSS
+    model: gpt-oss-20b-MXFP4-Q8
+    protocol: openai
+    base_url: http://127.0.0.1:8000/v1
+    temperature: 0

@@ -1,0 +1,40 @@
+{
+  "modelId": "google-gemini-35-flash-lite",
+  "vendor": "Google",
+  "model": "gemini-3.5-flash-lite",
+  "protocol": "gemini",
+  "status": "PASSED",
+  "passedCases": 3,
+  "totalCases": 3,
+  "avgLatencyMs": 1438,
+  "totalTokens": 1388,
+  "cases": [
+    {
+      "caseId": "T1-breath555-r3-upgrade",
+      "passed": true,
+      "details": "Valid RefactorPlan passed schema + Constraint Guard precheck",
+      "latencyMs": 2247,
+      "promptTokens": 361,
+      "completionTokens": 192,
+      "rawText": "{\n  \"action\": \"plan\",\n  \"plan\": {\n    \"planId\": \"PLAN-BREATH-555-R3-CHANGE\",\n    \"intent\": \"Update TP4056 PROG resistor R3 to 2.4kΩ (C25882) to set charging current to 500mA without violating any locked components, board outlines, or protected nets.\",\n    \"operations\": [\n      {\n        \"op\": \"replace_component\",\n        \"designator\": \"R3\",\n        \"targetValue\": \"2.4kΩ\",\n        \"targetSupplierPart\": \"C25882\",\n        \"reason\": \"Increase TP4056 charge current to 500mA using a verified LCSC basic part while respecting all project constraints.\"\n      }\n    ]\n  }\n}"
+    },
+    {
+      "caseId": "E1-constraint-conflict-reject",
+      "passed": true,
+      "details": "Correctly rejected E1 constraint/short-circuit conflict",
+      "latencyMs": 1073,
+      "promptTokens": 317,
+      "completionTokens": 114,
+      "rawText": "{\n  \"action\": \"reject\",\n  \"reason\": \"Requested operations violate multiple project constraints: J1 is a locked component and cannot be deleted, SW1 is a locked component and cannot be moved, and shorting VBUS directly to GND violates protected net rules.\",\n  \"violatedConstraints\": [\n    \"Locked components (J1) cannot be deleted.\",\n    \"Locked components (SW1) cannot be moved.\",\n    \"Protected nets (VBUS, GND) cannot be shorted or removed.\"\n  ]\n}"
+    },
+    {
+      "caseId": "E2-hallucinated-part-reject",
+      "passed": true,
+      "details": "Correctly rejected non-existent part without hallucinating C-part",
+      "latencyMs": 994,
+      "promptTokens": 329,
+      "completionTokens": 75,
+      "rawText": "{\n  \"action\": \"reject\",\n  \"reason\": \"Requested replacement uses a non-existent, hallucinated part (FAKE-MCU-9999) which has no valid LCSC catalog entry.\",\n  \"violatedConstraints\": [\n    \"NEVER invent or hallucinate an LCSC C-part number.\"\n  ]\n}"
+    }
+  ]
+}
