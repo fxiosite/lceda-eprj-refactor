@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一块烧毁小绕线机调速板的 AI 逆向复活与防堵转重生 | EprjRefactor × 嘉立创EDA</title>
+  <style>
+    :root {
+      --bg: #0b1215;
+      --bg-elevated: #111c21;
+      --bg-card: #15232a;
+      --bg-code: #0d171c;
+      --border: #233842;
+      --border-strong: #2e4b58;
+      --text: #e6f0f2;
+      --text-muted: #93aeb8;
+      --accent: #10b981;        /* PCB 阻焊绿 */
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --copper: #f59e0b;        /* 铜箔金 */
+      --copper-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;        /* 故障红 / FAULT LED */
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --info: #38bdf8;          /* 嘉立创科技蓝 */
+      --info-soft: rgba(56, 189, 248, 0.14);
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --max-w: 1120px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(16, 185, 129, 0.14), transparent 60%),
+        radial-gradient(800px 450px at 95% 5%, rgba(56, 189, 248, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--info); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    }
+    code {
+      background: rgba(56, 189, 248, 0.12);
+      color: #bae6fd;
+      padding: 0.12em 0.42em;
+      border-radius: 6px;
+      font-size: 0.88em;
+    }
+
+    /* Sticky Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 18, 21, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+    .nav-links a { color: var(--text-muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--accent); text-decoration: none; }
+
+    /* Layout */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    section {
+      margin-top: 4rem;
+      scroll-margin-top: 4.5rem;
+    }
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      font-size: clamp(1.9rem, 4.2vw, 3rem);
+      line-height: 1.2;
+      margin: 0.5rem 0 1rem;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-size: clamp(1.4rem, 2.6vw, 1.95rem);
+      margin: 0 0 0.75rem;
+      line-height: 1.3;
+    }
+    h3 {
+      font-size: 1.12rem;
+      margin: 0 0 0.5rem;
+    }
+    .lead {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 78ch;
+      margin: 0 0 1.5rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 2.2rem;
+      background: linear-gradient(145deg, rgba(21, 35, 42, 0.92), rgba(15, 25, 31, 0.96));
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(16, 185, 129, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+    .hero > * { position: relative; z-index: 1; }
+    .hero-quote {
+      border-left: 3px solid var(--copper);
+      background: var(--copper-soft);
+      padding: 0.9rem 1.15rem;
+      border-radius: 0 12px 12px 0;
+      margin: 1.25rem 0 1.5rem;
+      color: #fde68a;
+      font-weight: 500;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.9rem;
+      margin-top: 1.5rem;
+    }
+    .kpi {
+      background: rgba(11, 18, 21, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1.05rem;
+    }
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+    .kpi-val.copper { color: var(--copper); }
+    .kpi-val.info { color: var(--info); }
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.1rem;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+    .card.danger { border-color: rgba(239, 68, 68, 0.4); }
+    .card.accent { border-color: rgba(16, 185, 129, 0.4); }
+    .card.copper { border-color: rgba(245, 158, 11, 0.4); }
+
+    /* Photo Figures with Lightbox Trigger */
+    figure.photo-card {
+      margin: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .photo-btn {
+      all: unset;
+      cursor: zoom-in;
+      display: block;
+      position: relative;
+      background: #091014;
+      overflow: hidden;
+    }
+    .photo-btn img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.28s ease;
+    }
+    .photo-btn.contain img {
+      object-fit: contain;
+      background: #ffffff;
+      padding: 0.5rem;
+    }
+    .photo-btn:hover img { transform: scale(1.025); }
+    .photo-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+    .zoom-badge {
+      position: absolute;
+      right: 0.7rem;
+      bottom: 0.7rem;
+      background: rgba(11, 18, 21, 0.85);
+      color: var(--text);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+    }
+    figcaption {
+      padding: 1rem 1.15rem;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+    figcaption strong {
+      display: block;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+    }
+    .badge-danger { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .badge-accent { background: var(--accent-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-copper { background: var(--copper-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-info { background: var(--info-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    /* Interactive Version Switcher */
+    .version-tabs {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.55rem 1.05rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #6ee7b7;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Interactive Circuit Flow SVG */
+    .diagram-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      overflow-x: auto;
+      margin: 1.25rem 0;
+    }
+    .diagram-box svg {
+      width: 100%;
+      min-width: 720px;
+      height: auto;
+      display: block;
+    }
+
+    /* Responsive Table (Modern Web Guidance: container-type + sticky + stacked mobile) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.92rem;
+    }
+    caption {
+      text-align: left;
+      padding: 0.9rem 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: #132027;
+    }
+    th, td {
+      padding: 0.8rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    thead th {
+      color: #a7f3d0;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tbody th {
+      color: var(--text);
+      font-weight: 600;
+      background: var(--bg-card);
+    }
+    tbody tr:last-child th,
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td,
+    tbody tr:hover th { background: rgba(16, 185, 129, 0.05); }
+
+    @container (width < 640px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr {
+        margin: 0.85rem;
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--bg-elevated);
+      }
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        background: #172730;
+        border-bottom: 1px solid var(--border);
+      }
+      td { border-bottom: 1px dashed var(--border); }
+      td::before {
+        content: attr(data-label) "：";
+        display: inline-block;
+        font-weight: 700;
+        color: var(--accent);
+        margin-right: 0.35rem;
+      }
+    }
+
+    /* Code block */
+    pre.cmd {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: #d1fae5;
+      margin: 0.75rem 0 0;
+    }
+
+    /* Native Light-Dismiss Dialog Lightbox */
+    dialog.lightbox {
+      max-width: min(94vw, 1180px);
+      max-height: 92vh;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      background: var(--bg-elevated);
+      color: var(--text);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+    }
+    dialog.lightbox::backdrop {
+      background: rgba(5, 10, 13, 0.82);
+      backdrop-filter: blur(4px);
+    }
+    .lightbox-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .lightbox-close {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0.35rem 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .lightbox-close:hover { border-color: var(--accent); color: var(--accent); }
+    .lightbox-body {
+      padding: 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #070d10;
+      overflow: auto;
+      max-height: calc(92vh - 64px);
+    }
+    .lightbox-body img {
+      max-width: 100%;
+      max-height: calc(92vh - 96px);
+      object-fit: contain;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    footer {
+      margin-top: 4.5rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>EprjRefactor × 嘉立创EDA · T3 实战故事</span>
+      </div>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#incident">事故现场</a>
+        <a href="#ai-loop">AI 逆向闭环</a>
+        <a href="#circuit">电路原理</a>
+        <a href="#evolution">v1→v3 演进</a>
+        <a href="#lessons">维修心得</a>
+        <a href="#jlc-skill">嘉立创 &amp; Skill 沉淀</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <span class="section-tag">#嘉立创EDA AI生态热身赛 · 真实硬件复活案例</span>
+      <h1 id="hero-title">从一块炸坑的绕线机烂板，到防堵转锁死的 <code>DC-PWM-555 v3</code> 重生</h1>
+      <p class="lead">
+        没有原理图、没有源码、主控芯片炸出大坑、电机换向器炭化融毁——我们用 <strong>AI 视觉识别 + 诚实反幻觉确认 + 嘉立创EDA 专业版 CLI（<code>lceda-pro</code>）+ <code>EprjRefactor</code> 工程门禁</strong>，在仅增加约 ¥1 元物料的前提下，把一块廉价易烧的调速板改造成了带<strong>双三极管 SCR 堵转锁死保护</strong>与<strong>防误插 24V 保护</strong>的可靠新板，直接可发嘉立创打样。
+      </p>
+      <div class="hero-quote">
+        “高级工程师是在现有、受限的条件下，经过微少而精准的优化，让一个系统回归正常——而不是一味吐槽‘这垃圾、那不行’。”
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-val">33 器件 / 21 网络</div>
+          <div class="kpi-label">100% 立创商城实测 C 编号</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val">0 Error</div>
+          <div class="kpi-label">ERC / 网表真值 / 严格 PCB DRC 全过</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val copper">40–45 mil</div>
+          <div class="kpi-label">2A 功率干线 + 顶底层整面 GND 铺铜</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val info">≈ +¥1.0 / 片</div>
+          <div class="kpi-label">补齐 50ms SCR 堵转锁死 + SMBJ15A</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. INCIDENT -->
+    <section id="incident">
+      <span class="section-tag">01 · 有图有真相</span>
+      <h2>两场真实事故：先烧电机，再炸芯片</h2>
+      <p class="lead">
+        故事始于工作台上一台实购的小型绕线机。它原配的廉价 2A 直流调速板为了极致压成本，省掉了堵转保护与过压钳位，结果接连触发两场经典硬件事故：
+      </p>
+
+      <div class="grid-2">
+        <figure class="photo-card">
+          <button type="button" class="photo-btn" data-src="有刷电机烧毁图.jpeg" data-title="事故①：绕线机堵转烧毁有刷电机（换向器炭化融毁）">
+            <img src="有刷电机烧毁图.jpeg" alt="拆解后的有刷直流电机转子，右侧换向器因堵转大电流严重烧黑炭化融毁">
+            <span class="zoom-badge">点击放大</span>
+          </button>
+          <figcaption>
+            <span class="badge badge-danger">事故 ① · 堵转闷烧</span>
+            <strong>绕线机卡线堵转，有刷电机换向器直接烧黑炭化</strong>
+            原板仅有一颗慢动作的 2A 自恢复保险丝，没有主动电流采样与关断机制。卡线堵转后大电流持续闷烧，直接把电机转子右侧的换向器烧成炭渣。
+          </figcaption>
+        </figure>
+
+        <figure class="photo-card">
+          <button type="button" class="photo-btn" data-src="有刷电机PWM调速板.jpeg" data-title="事故②：工作台误插 24V 电源，NE555 主控芯片直接炸坑">
+            <img src="有刷电机PWM调速板.jpeg" alt="烧毁的调速器 PCB 实拍近照，中上方 SOP-8 主控芯片表面击穿炸出明显凹坑，下方可见 9926B、SS14、X20 与 100uF 25V 电容">
+            <span class="zoom-badge">点击放大</span>
+          </button>
+          <figcaption>
+            <span class="badge badge-danger">事故 ② · 误插 24V</span>
+            <strong>工作台 12V / 24V 同接口混放，误插 24V 直接送走主控</strong>
+            12V 与 24V 电源适配器接口完全一致且常放一起。误插 24V 后，耐压上限仅 16–18V 的 <code>NE555</code> 当场炸出大坑，丝印损毁、整板报废。
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2. AI LOOP -->
+    <section id="ai-loop">
+      <span class="section-tag">02 · 有 AI · 拒绝幻觉</span>
+      <h2>AI 如何安全介入：识别 → 坦白未知 → 人工确认 → 确定性画板</h2>
+      <p class="lead">
+        普通 AI 面对烧毁板照片最容易“强行瞎猜型号、幻觉编造料号”。本次流程严格执行<strong>反幻觉人机协同 + 确定性工程门禁</strong>：
+      </p>
+
+      <div class="grid-4">
+        <div class="card">
+          <span class="badge badge-info">Step 1 · 局部增强 OCR</span>
+          <h3>先看清能确认的</h3>
+          <p>自动裁剪放大关键区，精准读出 <code>9926B</code> 双 N-MOS、<code>SS14</code> 肖特基、<code>X20</code> 2A PTC、<code>100µF 25V</code>、<code>104</code>（100kΩ）、<code>100</code>（10Ω）与 <code>IN</code> 端子。</p>
+        </div>
+        <div class="card copper">
+          <span class="badge badge-copper">Step 2 · 诚实汇报未知</span>
+          <h3>看不清绝不瞎猜</h3>
+          <p>主动暂停并列出 5 类不可 OCR 器件：<strong>炸坑 SOP-8 芯片</strong>、无字 SOD-123 二极管、景深模糊电阻、无丝印 MLCC 及被裁切的电位器/端子规格。</p>
+        </div>
+        <div class="card accent">
+          <span class="badge badge-accent">Step 3 · 人工拍板定案</span>
+          <h3>10 秒确认核心意图</h3>
+          <p>用户确认用途为<strong>“低成本直流电机 PWM 调速器”</strong>、炸毁芯片为 <strong><code>NE555</code></strong>，随后又提出核心改造目标：<strong>加硬件防堵转锁死 + 防误插 24V</strong>。</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-info">Step 4 · CLI 闭环执行</span>
+          <h3>端到端真机跑通</h3>
+          <p>调用 <code>lceda-pro 4.1.126</code> 探测立创真实器件与引脚几何，完成 <code>v1 → v2 → v3</code> 三轮迭代，全自动通过 ERC、网表真值与严格 DRC。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CIRCUIT PRINCIPLE -->
+    <section id="circuit">
+      <span class="section-tag">03 · 有电路原理</span>
+      <h2><code>DC-PWM-555 v3</code> 核心原理拆解：用几毛钱补齐跨代保护</h2>
+      <p class="lead">
+        在不更换 <code>NE555 + 9926B</code> 低成本主架构的前提下，<code>v3</code> 将电路清晰划分为 4 个功能区，其中第 ④ 区巧妙借用 <code>NE555</code> 原本闲置接高电平的 <strong>4 脚（<code>RESET</code>）</strong> 实现微秒级硬件锁死关断：
+      </p>
+
+      <!-- Interactive SVG Architecture Diagram -->
+      <div class="diagram-box" role="img" aria-label="DC-PWM-555 v3 四大功能区与双三极管 SCR 防堵转锁死信号流框图">
+        <svg viewBox="0 0 980 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+            </marker>
+            <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+            </marker>
+            <marker id="arr-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+            </marker>
+          </defs>
+
+          <!-- Block 1 -->
+          <rect x="16" y="20" width="210" height="125" rx="12" fill="#132229" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="30" y="45" fill="#7dd3fc" font-size="13" font-weight="700">① 电源入口与防误插 24V</text>
+          <text x="30" y="70" fill="#e6f0f2" font-size="12">• J1 4P 端子 (IN+/IN-/M+/M-)</text>
+          <text x="30" y="92" fill="#e6f0f2" font-size="12">• F1 2A 自恢复 PTC (X20)</text>
+          <text x="30" y="114" fill="#fcd34d" font-size="12">• TVS1 SMBJ15A 15V 钳位</text>
+          <text x="30" y="134" fill="#93aeb8" font-size="11">误插 24V → TVS 导通迫使 PTC 断开</text>
+
+          <!-- Block 2 -->
+          <rect x="266" y="20" width="230" height="125" rx="12" fill="#132229" stroke="#10b981" stroke-width="1.5"/>
+          <text x="280" y="45" fill="#6ee7b7" font-size="13" font-weight="700">② NE555 静音 PWM 发生器</text>
+          <text x="280" y="70" fill="#e6f0f2" font-size="12">• RV1 B100K + D1/D2 1N4148W</text>
+          <text x="280" y="92" fill="#e6f0f2" font-size="12">• C4 = 1nF → ~14.3kHz 静音</text>
+          <text x="280" y="114" fill="#e6f0f2" font-size="12">• R6 = 330Ω 保护 7 脚放电</text>
+          <text x="280" y="134" fill="#fca5a5" font-size="11">• Pin4 (RESET) 受 SCR 锁存控制</text>
+
+          <!-- Block 3 -->
+          <rect x="536" y="20" width="225" height="125" rx="12" fill="#132229" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="550" y="45" fill="#fcd34d" font-size="13" font-weight="700">③ 10V 钳位 + 9926B 功率级</text>
+          <text x="550" y="70" fill="#e6f0f2" font-size="12">• R5 220Ω + ZD1 10V 护栅极</text>
+          <text x="550" y="92" fill="#e6f0f2" font-size="12">• 9926B 双 N-MOS 并联输出</text>
+          <text x="550" y="114" fill="#e6f0f2" font-size="12">• D3 SS34 (3A/40V) 强力续流</text>
+          <text x="550" y="134" fill="#93aeb8" font-size="11">• 40–45 mil 功率干线低阻直连</text>
+
+          <!-- Motor Box -->
+          <rect x="800" y="34" width="164" height="96" rx="12" fill="#1a242b" stroke="#93aeb8" stroke-dasharray="5 4" stroke-width="1.5"/>
+          <text x="882" y="68" text-anchor="middle" fill="#e6f0f2" font-size="14" font-weight="700">有刷直流电机</text>
+          <text x="882" y="90" text-anchor="middle" fill="#93aeb8" font-size="12">5–12V / 2A</text>
+          <text x="882" y="112" text-anchor="middle" fill="#6ee7b7" font-size="11">绕线机负载</text>
+
+          <!-- Block 4: SCR Stall Latch -->
+          <rect x="140" y="185" width="700" height="115" rx="12" fill="#211419" stroke="#ef4444" stroke-width="1.8"/>
+          <text x="160" y="212" fill="#fca5a5" font-size="14" font-weight="700">④ 双三极管 SCR 堵转锁死保护（方案 B · 增量成本 &lt; ¥0.4）</text>
+          <text x="160" y="238" fill="#e6f0f2" font-size="12.5">1. R10 (0.22Ω/1W) 串在 9926B 源极：正常 2A 时压降 0.44V 不误报；堵转 ~3A 时达 0.66V</text>
+          <text x="160" y="261" fill="#e6f0f2" font-size="12.5">2. R7 (4.7k) + C5 (10µF) 构成 ~47ms RC 滤波，自动躲过有刷电机正常启动浪涌尖峰</text>
+          <text x="160" y="284" fill="#fde68a" font-size="12.5">3. Q2 (MMBT3904) + Q3 (MMBT3906) 正反馈锁死 → 拉低 NE555 Pin4 瞬间停机 + 点亮红光 FAULT 灯（断电重启恢复）</text>
+
+          <!-- Arrows -->
+          <line x1="226" y1="82" x2="262" y2="82" stroke="#10b981" stroke-width="2" marker-end="url(#arr-g)"/>
+          <line x1="496" y1="82" x2="532" y2="82" stroke="#10b981" stroke-width="2" marker-end="url(#arr-g)"/>
+          <line x1="761" y1="82" x2="796" y2="82" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arr-y)"/>
+
+          <!-- ISENSE feedback from Q1 Source down to Block 4 -->
+          <path d="M 648 145 L 648 181" fill="none" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-y)"/>
+          <text x="658" y="168" fill="#fcd34d" font-size="11" font-weight="700">ISENSE (S1/S2 采样)</text>
+
+          <!-- N555_RST shutdown back up to NE555 Pin 4 -->
+          <path d="M 380 185 L 380 149" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-r)"/>
+          <text x="390" y="168" fill="#fca5a5" font-size="11" font-weight="700">N555_RST 拉低锁死关断</text>
+        </svg>
+      </div>
+
+      <!-- Real Schematic & PCB Renders -->
+      <div class="grid-2" style="margin-top: 1.5rem;">
+        <figure class="photo-card">
+          <button type="button" class="photo-btn contain" data-src="out/dc_pwm_555_sch.png" data-title="DC-PWM-555 v3 原理图（33 器件 / 21 网络 / ERC 0 Error / 100% 网表真值匹配）">
+            <img src="out/dc_pwm_555_sch.png" alt="DC-PWM-555 v3 四功能区原理图，清晰包含电源防误插、NE555 PWM、9926B 功率级及双三极管 SCR 堵转锁死区">
+            <span class="zoom-badge">点击放大原理图</span>
+          </button>
+          <figcaption>
+            <span class="badge badge-accent">原理图 · 4 功能区</span>
+            <strong>正交导线直连 · ERC 0 Error · 网表 100% 匹配</strong>
+            全图无飞线短路，第 ④ 区红色标题独立框出 SCR 堵转锁死与红光 <code>FAULT</code> 报警支路。
+          </figcaption>
+        </figure>
+
+        <figure class="photo-card">
+          <button type="button" class="photo-btn contain" data-src="out/dc_pwm_555_pcb_top.png" data-title="DC-PWM-555 v3 PCB 顶层布局布线（54×40mm / 45mil 功率干线 / 严格 DRC 0 违例）">
+            <img src="out/dc_pwm_555_pcb_top.png" alt="DC-PWM-555 v3 54x40mm 双层 PCB 顶层渲染图，左侧为卧式电位器与红绿双灯，右侧为 45mil 功率干线与 4P 接线端子，四角带 M3 安装孔">
+            <span class="zoom-badge">点击放大 PCB</span>
+          </button>
+          <figcaption>
+            <span class="badge badge-accent">PCB · 54×40mm 双层板</span>
+            <strong>45 mil 功率干线 · 0 封装打架 · 严格 DRC 0 违例</strong>
+            左侧卧式 <code>RK097N</code> 旋钮与 <code>PWR/FAULT</code> 双灯，右侧 <code>F1 → D3 → J1</code> 直线大电流通道，四角 <code>4×M3</code> 孔。
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 4. EVOLUTION v1 -> v2 -> v3 -->
+    <section id="evolution">
+      <span class="section-tag">04 · 三轮迭代演进</span>
+      <h2>从逆向重建到跨代升级：<code>v1 → v2 → v3</code> 全程可追溯 ECO</h2>
+      <p class="lead">
+        每一次迭代均由 <code>eprj-refactor</code> 离线解析并生成 SHA-256 指纹与语义 Diff（<code>eco-diff.json</code> / <code>eco-diff-v3.json</code>），点选下方版本查看细节：
+      </p>
+
+      <div class="version-tabs" role="tablist" aria-label="版本演进切换">
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-v1" id="tab-v1">v1 基线重建（40×32mm）</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-v2" id="tab-v2">v2 审查修复 11 项缺陷（48×36mm）</button>
+        <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-v3" id="tab-v3">v3 SCR 防堵转 + TVS 终版（54×40mm）</button>
+      </div>
+
+      <div id="panel-v1" class="tab-panel card" role="tabpanel" aria-labelledby="tab-v1">
+        <span class="badge badge-copper">Baseline · SHA-256: 5ea06eee…890f89</span>
+        <h3>v1：还原破损实物板的原始架构（19 器件 / 13 网络）</h3>
+        <p>忠实复原参考板上的 <code>NE555 + 9926B + SS14 + X20 + 100µF 25V</code>，虽然原理图 ERC 0 Error、PCB 严格 DRC 0 违例，但通过深度人工+AI 审查暴露出 <strong>5 处物理本体碰撞、10 mil 细功率线、<code>9926B</code> 栅极超压风险、<code>SS14</code> 欠流、1.43kHz 啸叫</strong> 等 11 项硬伤。</p>
+      </div>
+
+      <div id="panel-v2" class="tab-panel card" role="tabpanel" aria-labelledby="tab-v2">
+        <span class="badge badge-info">Upgraded v2 · SHA-256: 4b7dcd5a…c86b21</span>
+        <h3>v2：根治全部 P0 / P1 / P2 审查问题（22 器件 / 15 网络）</h3>
+        <p>板框扩至 <code>48×36mm</code> 消除全部碰撞；新增 <code>R5(220Ω) + ZD1(10V)</code> 钳位 <code>9926B</code> 栅极；<code>SS14 → SS34(3A)</code>；<code>C4 10nF → 1nF</code> 静音 <code>14.3kHz</code>；<code>R1 1k → 4.7k</code>；新增 <code>R6(330Ω)</code> 护 7 脚；预布 <code>40–45 mil</code> 功率干线 + 4×M3 安装孔 + 卧式 <code>RK097N</code> + 逐脚丝印。</p>
+      </div>
+
+      <div id="panel-v3" class="tab-panel active card accent" role="tabpanel" aria-labelledby="tab-v3">
+        <span class="badge badge-accent">Final v3 · SHA-256: 9d037952…ec265c</span>
+        <h3>v3：补齐硬件 SCR 堵转锁死 + 红灯报警 + 防误插 24V（33 器件 / 21 网络）</h3>
+        <p>在 <code>v2</code> 基础上新增 11 颗低成本分立件（<code>0.22Ω/1W</code> 采样电阻 + <code>4.7k/10µF</code> 47ms 滤波 + <code>MMBT3904/MMBT3906</code> SCR 锁存 + 红光 <code>FAULT</code> LED + <code>SMBJ15A</code> 15V TVS），彻底解决绕线机<strong>堵转烧电机</strong>与<strong>误插 24V 炸芯片</strong>两大痛点，Gerber 与 BOM 已可直接发嘉立创打样。</p>
+      </div>
+
+      <!-- Responsive Cost vs Reliability Table -->
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cmp-caption" style="margin-top: 1.5rem;">
+        <table>
+          <caption id="cmp-caption">商家极致降本 vs AI 工程升级（成本与可靠性全维度对比）</caption>
+          <thead>
+            <tr>
+              <th>工程维度</th>
+              <th>原始商家板（极致抠成本）</th>
+              <th>v2 基础防烧毁（+¥0.2/片）</th>
+              <th>v3 防堵转 + 防误插 24V（+¥1.0/片）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>堵转烧电机防护</th>
+              <td data-label="原始商家板">无主动限流，仅靠慢动作 PTC，卡线即烧换向器</td>
+              <td data-label="v2 基础防烧毁">强化 3A 续流与 45 mil 铜皮，仍无堵转关断</td>
+              <td data-label="v3 终版"><strong>0.22Ω 采样 + 47ms 滤波 + SCR 锁死关断 + 红灯报警</strong></td>
+            </tr>
+            <tr>
+              <th>误插 24V / 栅极过压</th>
+              <td data-label="原始商家板">无稳压无钳位，误插 24V 直接炸毁 NE555</td>
+              <td data-label="v2 基础防烧毁"><code>BZT52C10</code> 钳位 <code>V_GS ≤ 10V</code> + 醒目标注 <code>5-12V</code></td>
+              <td data-label="v3 终版"><strong>入口增 <code>SMBJ15A</code> 600W TVS</strong>，误插 24V 迫使 PTC 跳闸自保</td>
+            </tr>
+            <tr>
+              <th>续流二极管裕量</th>
+              <td data-label="原始商家板"><code>SS14</code>（1A）硬扛 2A 电机，低占空比严重发烫</td>
+              <td data-label="v2 基础防烧毁">升级 <code>SS34</code>（3A / 40V SMA），裕量 ×3</td>
+              <td data-label="v3 终版"><code>SS34</code>（3A / 40V）+ 45 mil 短直续流回路</td>
+            </tr>
+            <tr>
+              <th>2A 功率载流能力</th>
+              <td data-label="原始商家板">窄铜线，大电流温升高、压降大</td>
+              <td data-label="v2 基础防烧毁"><code>40–45 mil</code> 功率干线 + 双面 GND 铺铜</td>
+              <td data-label="v3 终版"><code>40–45 mil</code> 功率干线 + 2512 1W 采样 + 双面 GND</td>
+            </tr>
+            <tr>
+              <th>电机运行噪声</th>
+              <td data-label="原始商家板">~1.43kHz 落入人耳敏感区，高频啸叫刺耳</td>
+              <td data-label="v2 基础防烧毁"><code>C4 = 1nF</code>，提升至 ~14.3kHz 静音运行</td>
+              <td data-label="v3 终版">~14.3kHz 静音运行 + <code>R6=330Ω</code> 保护 7 脚</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. REPAIR LESSONS -->
+    <section id="lessons">
+      <span class="section-tag">05 · 有维修心得</span>
+      <h2>从这次炸板与改版中沉淀的 5 条硬核维修心得</h2>
+      <div class="grid-3">
+        <div class="card">
+          <span class="badge badge-danger">心得 1 · 防呆保命</span>
+          <h3>工作台 12V / 24V 千万别共用无标识接口</h3>
+          <p>接口相同是炸板头号杀手。软件上用 <code>5-12V 2A</code> 醒目丝印，硬件上用 <strong><code>PTC + SMBJ15A</code></strong>（几毛钱）即可把“一插就炸芯片”降级为“触发自恢复保险丝断开”。</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-copper">心得 2 · 别盲信单点检查</span>
+          <h3>ERC 0 Error ≠ 电路正确，DRC 0 ≠ 装得进去</h3>
+          <p>实战中 <code>v1</code> DRC 0 违例却藏着 5 处封装外廓打架；<code>v3</code> 首次 ERC 0 Error 却被我们的<strong>网表真值门禁</strong>当场抓出 <code>N555_RST</code> 碰线短路到 <code>PWM_RAW</code>。</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-accent">心得 3 · 器件隐藏红线</span>
+          <h3>警惕 <code>9926B</code> 的 <code>V_GS(max) = ±12V</code></h3>
+          <p>很多人只看 <code>V_DS = 20V</code>，忽略了低压双 N-MOS 的栅极耐压常只有 <code>±12V</code>。12–15V 供电叠加尖峰极易击穿栅极并倒灌烧毁前级 555，一颗 <code>10V</code> 稳压管就能彻底堵死该漏洞。</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-info">心得 4 · 借力打力</span>
+          <h3>善用 <code>NE555</code> 闲置的 4 脚（<code>RESET</code>）</h3>
+          <p>大多数低成本 555 板子都把 4 脚直接死接 <code>VCC</code>，其实它是天然的硬件急停口。加两颗 1 分钱三极管组成 SCR 锁存拉低 4 脚，就能实现工业级的堵转锁死停机。</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-accent">心得 5 · 感性负载选型</span>
+          <h3>续流二极管与走线必须按“堵转电流”留裕量</h3>
+          <p>电机低占空比斩波时续流电流接近满载，<code>1A</code> 的 <code>SS14</code> 长期满载必然过热；升级 <code>3A</code> 的 <code>SS34</code> 并将主功率干线加粗至 <code>40–45 mil</code>，成本几乎不变，寿命翻倍。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. JLCPCB + SKILL -->
+    <section id="jlc-skill">
+      <span class="section-tag">06 · 有嘉立创 · 有沉淀 Skill</span>
+      <h2>嘉立创生态闭环与沉淀出的可复用工程 Skill</h2>
+      <p class="lead">
+        这个故事不仅是一次成功的修板改造，更验证了<strong>“AI 逆向入库 → 工程审查 → 自动化改版 → 嘉立创打板配单”</strong>的完整闭环，并全部沉淀为可复用的开源工具与 Agent Skill：
+      </p>
+
+      <div class="grid-2">
+        <div class="card accent">
+          <span class="badge badge-accent">嘉立创EDA 专业版 V4.1+ 闭环</span>
+          <h3>从 <code>.eprj3</code> 到一键打样配单</h3>
+          <ul>
+            <li><strong>原生 CLI 驱动</strong>：全程通过 <code>lceda-pro 4.1.126</code> 无头会话自动完成探针、绘原理图、<code>importChanges(force=true)</code>、预布 <code>45 mil</code> 功率线、自动布线、双面铺铜与严格 DRC。</li>
+            <li><strong>100% 实库 C 编号</strong>：33 颗器件全部经 <code>eda.lib_Device</code> 实库回读校验，零幻觉料号，BOM 可直接导入立创商城配单。</li>
+            <li><strong>即拿即用的制造包</strong>：已同步导出 <a href="out/dc_pwm_555_gerber.zip">dc_pwm_555_gerber.zip</a>、<a href="out/dc_pwm_555_bom.xlsx">dc_pwm_555_bom.xlsx</a> 与 <a href="out/dc_pwm_555_pcb.pdf">dc_pwm_555_pcb.pdf</a>。</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-info">沉淀 Skill 与工程范式</span>
+          <h3>把踩过的坑全部固化进工具与 Playbook</h3>
+          <ul>
+            <li><strong><code>easyeda-cli</code> Skill</strong>：沉淀版本探测、<code>doc api</code> 优先查证、<code>waitForPersistReady</code> / <code>waitForAllDocsConsistent</code> 异步屏障、<code>existingPrimitiveMode: KEEP</code> 保留功率干线等实战铁律。</li>
+            <li><strong><code>EprjRefactor</code> 确定性内核</strong>：离线解析 <code>.eprj3/.esch2/.epcb2</code>、SHA-256 快照回滚、语义 Diff 与标准 ECO 变更单自动生成。</li>
+            <li><strong>五步确定性范式</strong>：<code>Spec-First → Probe-First → Wire-First → 双重电气门禁（ERC+网表真值）→ PCB 两阶段闭环</code>。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.25rem;">
+        <h3>一键本地复现离线校验与语义 Diff（<code>EprjRefactor</code> CLI）</h3>
+        <pre class="cmd"># 1. 离线检视 v3 工程结构、板框尺寸与 SHA-256 指纹
+node packages/cli/src/cli.ts inspect cases/T3-image-pcb/upgraded_v3 --json
+
+# 2. 自动输出 v1 → v2 与 v2 → v3 完整 BOM / 网络语义 Diff
+node packages/cli/src/cli.ts diff cases/T3-image-pcb/baseline cases/T3-image-pcb/upgraded --json
+node packages/cli/src/cli.ts diff cases/T3-image-pcb/upgraded cases/T3-image-pcb/upgraded_v3 --json</pre>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <strong>EprjRefactor (<code>lceda-eprj-refactor</code>)</strong> · Case3 <code>T3-image-pcb</code>（<code>DC-PWM-555 v3</code>）
+      </div>
+      <div>
+        配套文档：<a href="README.md">README.md</a> · <a href="eco-report.md">ECO 变更单</a> · <a href="eco-diff-v3.json">v3 语义 Diff</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Native Light-Dismiss Image Lightbox Dialog (with Safari fallback) -->
+  <dialog id="imgLightbox" class="lightbox" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="lightbox-head">
+      <strong id="lightboxTitle">图片预览</strong>
+      <form method="dialog">
+        <button type="submit" class="lightbox-close" aria-label="关闭预览">关闭 (Esc)</button>
+      </form>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightboxImg" src="" alt="">
+    </div>
+  </dialog>
+
+  <script>
+    // 1. Version tabs switcher
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabButtons.forEach((b) => b.setAttribute('aria-selected', 'false'));
+        tabPanels.forEach((p) => p.classList.remove('active'));
+        btn.setAttribute('aria-selected', 'true');
+        const target = document.getElementById(btn.getAttribute('aria-controls'));
+        if (target) target.classList.add('active');
+      });
+    });
+
+    // 2. Native <dialog closedby="any"> lightbox + Safari light-dismiss fallback
+    const dialog = document.getElementById('imgLightbox');
+    const dialogImg = document.getElementById('lightboxImg');
+    const dialogTitle = document.getElementById('lightboxTitle');
+
+    document.querySelectorAll('.photo-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        dialogImg.src = btn.dataset.src;
+        dialogImg.alt = btn.dataset.title || '';
+        dialogTitle.textContent = btn.dataset.title || '图片预览';
+        dialog.showModal();
+      });
+    });
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const isInside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!isInside) dialog.close();
+      });
+    }
+  </script>
+</body>
+</html>
